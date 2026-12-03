@@ -145,6 +145,10 @@ user32.DispatchMessageW.argtypes = [ctypes.POINTER(MSG)]
 user32.DispatchMessageW.restype = LRESULT
 user32.DestroyWindow.argtypes = [wintypes.HWND]
 user32.PostQuitMessage.argtypes = [ctypes.c_int]
+user32.DestroyIcon.argtypes = [wintypes.HICON]
+user32.RegisterWindowMessageW.argtypes = [wintypes.LPCWSTR]
+user32.RegisterWindowMessageW.restype = wintypes.UINT
+WM_TASKBAR_CREATED = user32.RegisterWindowMessageW("TaskbarCreated")
 shell32.Shell_NotifyIconW.argtypes = [
     wintypes.DWORD, ctypes.POINTER(NOTIFYICONDATAW)
 ]
@@ -239,9 +243,16 @@ class TrayIcon:
                     shell32.Shell_NotifyIconW(NIM_DELETE, ctypes.byref(self._nid))
                 user32.DestroyWindow(self._hwnd)
                 self._hwnd = 0
+            if self._hicon:
+                user32.DestroyIcon(self._hicon)
+                self._hicon = None
             self._ready.set()
 
     def _handle_message(self, hwnd, msg, wparam, lparam):
+        if WM_TASKBAR_CREATED and msg == WM_TASKBAR_CREATED:
+            if self._nid is not None:
+                shell32.Shell_NotifyIconW(NIM_ADD, ctypes.byref(self._nid))
+            return 0
         if msg == WM_TRAY:
             event = lparam & 0xFFFF
             if event in (WM_LBUTTONUP, WM_LBUTTONDBLCLK):

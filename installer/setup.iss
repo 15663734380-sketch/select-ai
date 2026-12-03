@@ -2,7 +2,7 @@
 ; 安装到用户目录，无需管理员权限；桌面快捷方式可选。
 
 #define AppName "划词问答"
-#define AppVersion "1.0.7"
+#define AppVersion "1.0.8"
 #define AppExe "划词问答.exe"
 
 [Setup]
@@ -14,9 +14,10 @@ DefaultDirName={localappdata}\Programs\{#AppName}
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 OutputDir=.
-OutputBaseFilename=划词问答安装包_v{#AppVersion}
-SetupIconFile=..\app.ico
-UninstallDisplayIcon={app}\{#AppExe}
+OutputBaseFilename=划词问答安装包_v{#AppVersion}（罗小黑）
+SetupIconFile=..\app_mag_v111.ico
+UninstallDisplayIcon={app}\app_mag_v111.ico
+ChangesAssociations=yes
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -35,12 +36,13 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "..\dist\划词问答\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\app.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\app_mag_v111.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\app_mascot.png"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\app.ico"
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\app_mag_v111.ico"
 Name: "{autoprograms}\{#AppName}\卸载 {#AppName}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\app.ico"; Tasks: desktopicon
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\app_mag_v111.ico"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent

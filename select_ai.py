@@ -74,36 +74,36 @@ def resource_path(name: str) -> Path:
             return q
     return p
 
-# 蓝色鲸鱼娘主题色系（柔和淡雅鲸蓝底 + 丝滑无断层渐变 + 深墨藏青高对比文字，久看护眼不累）
-# 层次：柔和宝石鲸蓝顶栏（珍珠月晕衬托角色）→ 逐像素超平滑过渡 → 淡晴空蓝底 → 珍珠白卡片 → 深墨蓝文字
-BG = "#d5e6fb"             # 窗口底色：柔和淡晴蓝（整体提淡，清新通透不压抑）
-GLASS = "#e7f1fe"          # 磨砂冰蓝玻璃条（文档栏底色）
-FOOT_BG = "#c7dcf9"        # 底部柔雾蓝锚定色（比正文微深半度，自然收尾）
-CARD = "#fcfdff"           # 文字框 / 卡片：珍珠白
-CARD_HOVER = "#dceafa"     # 次级按钮悬停：清透冰蓝
-CARD_SHADOW = "#b0c9ec"    # 卡片底部柔投影
-BORDER = "#9cbbe8"         # 卡片与按钮描边：柔海蓝
-BTN_BG = "#edf4fe"         # 正文次级按钮：淡冰蓝
-HEADER_L = "#5c7db8"       # 顶栏 / 标题栏主色：柔雅鲸蓝（比前版更淡润，且 Win11 按钮仍保持浅白图标）
-HEADER_R = "#5c7db8"       # 顶栏底色
-HEADER_LINE = "#a6c1ea"    # 过渡辅助色
-HEADER_FG = "#ffffff"      # 顶栏标题文字：纯白
-HEADER_SUB = "#e6effd"     # 顶栏未激活开关文字
-HEADER_BTN = "#6e8ec7"     # 顶栏次级按钮底色（柔雾蓝）
-HEADER_BTN_HOVER = "#7d9cd3"
-HEADER_BTN_EDGE = "#9bb6e6"
-FG = "#111b33"             # 正文主文字：深墨藏青（高对比度，阅读省力）
-TEXT_SOFT = "#1a2847"      # 提问框与次级文字：深靛墨色（清晰锐利）
-SUB = "#2b3d63"            # 辅助说明文字（设置项标签、提示语、时间戳）：深雾靛蓝（告别浅灰蓝费眼）
-ACCENT = "#5593e6"         # 主按钮：亮鲸尾蓝
-ACCENT_HOVER = "#4280d4"   # 主按钮悬停
-OK = "#168f6a"             # 监听状态灯：深海沫青绿（与深字协调）
-WARN = "#b86411"           # 警示色：深暖琥珀
-SEL = "#cfe2fc"            # 文本选中高亮：柔海蓝
-GOLD = "#98630d"           # 浅底标题强调金：深琥珀金（白底上高对比可读）
-GOLD_STAR = "#ffe28a"      # 顶栏星光点缀金
-SKY = "#1f59ad"            # 深海蓝（小节竖条 / 行内代码 / 历史问题标题）
-CODE_BG = "#ebf3fe"        # 行内代码底色
+# 罗小黑（Luo Xiaohei）官方设定图主题（森雾竹青顶栏 + 丝滑渐入温润宣纸米白 + 纯白阅读卡 + 耳羽翠绿与鎏金星光点缀）
+# 参考设定图《罗小黑是谁？》《认识一个ip》配色体系：温润耐看、零刺眼荧光、高对比易读
+BG = "#f4f1e8"             # 窗口底色：设定图同款温润宣纸米白
+GLASS = "#faf9f3"          # 磨砂宣纸玻璃条（文档栏底色）
+FOOT_BG = "#e8ebe0"        # 底部淡竹雾灰收尾色
+CARD = "#ffffff"           # 文字框 / 卡片：纯白纸感
+CARD_HOVER = "#ebf0e6"     # 次级按钮悬停：嫩竹浅青
+CARD_SHADOW = "#d7d8cc"    # 卡片底部浅柔暖影
+BORDER = "#c1ceb9"         # 卡片与按钮描边：克制设定图青灰绿细边
+BTN_BG = "#f8f7f0"         # 正文次级按钮：宣纸乳白
+HEADER_L = "#d6e2d2"       # 顶栏 / 标题栏主色：森雾淡竹青灰绿（柔和明快，与 Win11 浅色栏完美一体）
+HEADER_R = "#d6e2d2"       # 顶栏底色
+HEADER_LINE = "#e1eae0"    # 过渡辅助色
+HEADER_FG = "#1e3228"      # 顶栏标题文字：深森墨绿（高对比醒目）
+HEADER_SUB = "#3d5749"     # 顶栏未激活开关文字
+HEADER_BTN = "#eef3ea"     # 顶栏次级按钮底色（宣纸浅竹）
+HEADER_BTN_HOVER = "#ffffff"
+HEADER_BTN_EDGE = "#9bb39c"
+FG = "#1c241f"             # 正文主文字：深墨炭黑（舒适长阅读）
+TEXT_SOFT = "#2b3730"      # 提问框与次级文字：深苔墨黑
+SUB = "#58685c"            # 辅助说明文字：沉静竹灰褐
+ACCENT = "#2d6a4f"         # 主按钮：罗小黑深森翡翠绿（源自设定图主标色，稳重醒目）
+ACCENT_HOVER = "#21513c"   # 主按钮悬停
+OK = "#258c5d"             # 监听状态灯：清透翡翠灵光绿
+WARN = "#b86818"           # 警示色：烤鱼琥珀棕
+SEL = "#dcead7"            # 文本选中高亮：柔淡竹青
+GOLD = "#9c6d14"           # 浅底标题强调金：元宝暖棕深金
+GOLD_STAR = "#e0b024"      # 顶栏 / 眼冒金星亮点金
+SKY = "#538632"            # 罗小黑竹叶耳羽绿（小节竖条 / 行内标签 / 历史标题）
+CODE_BG = "#eef2e7"        # 行内代码底色
 FONT = "Microsoft YaHei UI"
 MONO = "Consolas"
 
@@ -131,6 +131,7 @@ DEFAULT_CONFIG = {
     "max_chars": 2000,
     "doc_context_chars": DOC_BUDGET,
     "web_search": False,
+    "block_inner_select": False,
     "last_doc_path": "",
     "last_doc_paths": [],
     "topmost": True,
@@ -158,9 +159,9 @@ def load_config() -> dict:
                 cfg.update(data)
     except Exception:
         log("读取配置失败\n" + traceback.format_exc())
-    # 旧模型名已在 DeepSeek 官方停用，自动迁移到当前模型
+    # 旧模型名或大小写偏差自动修正为标准小写 deepseek-flash
     if "deepseek.com" in str(cfg.get("base_url") or ""):
-        if cfg.get("model") in ("deepseek-chat", "deepseek-reasoner", "deepseek-v4-flash"):
+        if cfg.get("model") in ("deepseek-chat", "deepseek-reasoner", "deepseek-v4-flash", "deepseek-Flash"):
             cfg["model"] = "deepseek-flash"
     # 旧版内置提示词自动升级到整合后的新默认值；用户自定义过的提示词保持不变
     base_200 = (
@@ -233,17 +234,23 @@ def enable_dpi_awareness() -> None:
 
 
 def clip_get() -> str:
-    try:
-        return pyperclip.paste() or ""
-    except Exception:
-        return ""
+    for i in range(3):
+        try:
+            return pyperclip.paste() or ""
+        except Exception:
+            if i < 2:
+                time.sleep(0.015)
+    return ""
 
 
 def clip_set(text: str) -> None:
-    try:
-        pyperclip.copy(text)
-    except Exception:
-        pass
+    for i in range(3):
+        try:
+            pyperclip.copy(text)
+            return
+        except Exception:
+            if i < 2:
+                time.sleep(0.015)
 
 
 def clipboard_seq() -> int:
@@ -278,11 +285,13 @@ def read_document(path: Path) -> str:
             raise RuntimeError("缺少 pypdf，请运行 pip install pypdf") from e
         reader = PdfReader(str(path))
         parts = []
-        for page in reader.pages:
+        for pi, page in enumerate(reader.pages):
             try:
                 parts.append(page.extract_text() or "")
             except Exception:
                 parts.append("")
+            if (pi & 7) == 7:
+                time.sleep(0)
         return "\n\n".join(parts)
     if suffix == ".docx":
         try:
@@ -293,7 +302,16 @@ def read_document(path: Path) -> str:
         parts = [p.text for p in doc.paragraphs if p.text.strip()]
         for table in doc.tables:
             for row in table.rows:
-                line = " | ".join(c.text.strip() for c in row.cells if c.text.strip())
+                try:
+                    # 直接遍历底层 XML <w:tc> 单元格，避免合并单元格表格下 row.cells 产生指数级卡死
+                    tcs = getattr(row._tr, "tc_lst", None)
+                    if tcs is not None:
+                        cells_txt = ["".join(tc.itertext()).strip() for tc in tcs]
+                    else:
+                        cells_txt = [c.text.strip() for c in row.cells]
+                    line = " | ".join(t for t in cells_txt if t)
+                except Exception:
+                    line = ""
                 if line:
                     parts.append(line)
         return "\n".join(parts)
@@ -313,8 +331,8 @@ def read_document(path: Path) -> str:
 
 
 def normalize_text(text: str) -> str:
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
-    text = re.sub(r"[ \t]+\n", "\n", text)
+    lines = [ln.rstrip(" \t") for ln in text.replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+    text = "\n".join(lines)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
 
@@ -458,6 +476,7 @@ class App:
         self.cfg = load_config()
         self.cfg["topmost"] = True  # 每次启动都默认置顶
         self.listening = False
+        self._resume_listen_on_restore = False
         self.gen = 0
         self.answer_text = ""
         self.last_text = ""
@@ -466,6 +485,11 @@ class App:
         self.press = None
         self.press_inside = False
         self.win_rect = (0, 0, 0, 0)
+        self._root_hwnd = 0
+        self._pet_hwnd = 0
+        self._capture_lock = threading.Lock()
+        self._capture_seq = 0
+        self._last_hook_check = 0.0
         self.msg_q: "queue.Queue[tuple]" = queue.Queue()
         self._moved_by_self = False
         self.footer_hidden = False
@@ -493,6 +517,8 @@ class App:
         self._idle_bag = []
         self._idle_followup = None
         self._last_idle_text = ""
+        self._qa_work_idx = 0
+        self._last_work_bubble_at = 0.0
         self.ask_grip = None
 
         # 文档上下文（支持一次加载多个文档并常驻内存，提问时跨文档检索相关片段）
@@ -524,19 +550,19 @@ class App:
             self.ui = max(1.0, float(self.root.tk.call("tk", "scaling")) / (96 / 72))
         except Exception:
             pass
-        self.head_h = int(48 * self.ui)
-        self.brand_w = int(166 * self.ui)
+        self.head_h = int(50 * self.ui)
+        self.brand_w = int(172 * self.ui)
         self._bg_brushes = ()
         self._wndproc_ref = None
         self._old_wndproc = None
         self._subclassed_hwnd = 0
-        # 顶栏里的角色形象（取自应用图标；缺少 Pillow 时自动省略）
+        # 顶栏里的罗小黑设定图高清头像（缺少 Pillow 时自动省略）
         self.mascot = None
         try:
             from PIL import Image, ImageTk
 
             src = Image.open(resource_path("app_mascot.png")).convert("RGBA")
-            side = int(40 * self.ui)
+            side = int(42 * self.ui)
             self.mascot = ImageTk.PhotoImage(src.resize((side, side), Image.LANCZOS))
         except Exception:
             self.mascot = None
@@ -563,6 +589,7 @@ class App:
         y = max(20, min(y, sh - need_h - 60))
         self.root.geometry(f"{need_w}x{need_h}+{x}+{y}")
         self.root.update()  # 先把界面绘制完成，避免首帧空白小窗
+        self._root_hwnd = self._hwnd(self.root)
         self._titlebar()
         self._install_bg_guard()
         self.std_h = 0
@@ -572,9 +599,8 @@ class App:
         self.std_h = self.root.winfo_height()  # 主窗口标准高度（初版布局）
 
         # 全局鼠标 & 热键监听
-        self.mouse_listener = mouse.Listener(on_click=self._on_click)
-        self.mouse_listener.daemon = True
-        self.mouse_listener.start()
+        self.mouse_listener = None
+        self._ensure_mouse_listener(refresh=False)
 
         self.hotkeys = None
         try:
@@ -588,6 +614,10 @@ class App:
             log("注册全局热键失败\n" + traceback.format_exc())
 
         self._update_win_rect()
+        # 启动后系统托盘、任务栏图标与桌宠立即同步快速呈现
+        if self.cfg.get("pet_enabled"):
+            self.root.after(15, self._show_pet)
+        self.root.after(80, self._ensure_tray)
         self.root.after(40, self._pump)
         self.root.after(300, self._autoload_doc)
 
@@ -605,9 +635,16 @@ class App:
         except Exception:
             return 0
 
+    def _icon_file(self) -> Path:
+        for name in ("app_mag_v111.ico", "app_mag_v110.ico", "app_mag_v109.ico", "app.ico"):
+            p = resource_path(name)
+            if p.exists():
+                return p
+        return resource_path("app.ico")
+
     def _apply_icon(self, win) -> None:
         """按 DPI 精确加载图标尺寸，避免任务栏把大图缩放后发虚。"""
-        ico = str(resource_path("app.ico"))
+        ico = str(self._icon_file())
         try:
             win.iconbitmap(ico)
         except Exception:
@@ -699,11 +736,11 @@ class App:
                     hwnd, attr, ctypes.byref(dark), ctypes.sizeof(dark)
                 ) == 0:
                     break
-            # Windows 11 原生标题栏染色：与顶栏宝石鲸蓝无缝一体
+            # Windows 11 原生标题栏染色：与顶栏森雾竹青无缝一体
             for attr, hex_col in (
                 (35, HEADER_L),     # DWMWA_CAPTION_COLOR
                 (36, HEADER_FG),    # DWMWA_TEXT_COLOR
-                (34, "#4d6ca3"),    # DWMWA_BORDER_COLOR
+                (34, "#afc1ab"),    # DWMWA_BORDER_COLOR
             ):
                 val = ctypes.c_int(self._colorref(hex_col))
                 dwm.DwmSetWindowAttribute(
@@ -713,7 +750,7 @@ class App:
             pass
 
     def _install_bg_guard(self) -> None:
-        """为主窗口设置浅蓝 Win32 背景画刷并拦截 WM_ERASEBKGND，避免从任务栏/托盘恢复时闪黑框。"""
+        """为主窗口设置宣纸米白 Win32 背景画刷并拦截 WM_ERASEBKGND，避免恢复时闪黑框。"""
         try:
             hwnd = self._hwnd(self.root)
             if not hwnd or self._subclassed_hwnd == hwnd:
@@ -731,7 +768,7 @@ class App:
             head_br = g.CreateSolidBrush(self._colorref(HEADER_L))
             bg_br = g.CreateSolidBrush(self._colorref(BG))
             self._bg_brushes = (head_br, bg_br)
-            # 为 TkTopLevel 类设置默认浅蓝底刷（取代原本的 NULL 空白刷）
+            # 为 TkTopLevel 类设置默认浅樱底刷（取代原本的 NULL 空白刷）
             u.SetClassLongPtrW(hwnd, -10, bg_br)
 
             LRESULT = ctypes.c_ssize_t
@@ -808,16 +845,77 @@ class App:
             cv.create_line(x1, y1 + r, x1, y2 - r, fill=outline, tags=tags)
             cv.create_line(x2, y1 + r, x2, y2 - r, fill=outline, tags=tags)
 
+    @staticmethod
+    def _hex_rgb(c: str) -> tuple:
+        s = c.lstrip("#")
+        return int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16)
+
+    def _render_capsule_photo(
+        self, w: int, h: int, parent_bg: str, fill: str, edge: str,
+        sh: str, top_hi: str, rad: int, depth: int, dy: int, show_shadow: bool,
+    ):
+        """4 倍超采样抗锯齿胶囊按钮贴图：彻底消除圆角锯齿与浅色按钮切换后的上下残影黑边。"""
+        if not hasattr(self, "_btn_img_cache"):
+            self._btn_img_cache = {}
+        key = (w, h, parent_bg, fill, edge, sh, top_hi, rad, depth, dy, show_shadow)
+        hit = self._btn_img_cache.get(key)
+        if hit is not None:
+            return hit
+        try:
+            from PIL import Image, ImageDraw, ImageTk
+        except Exception:
+            return None
+
+        S = 4
+        W, H = w * S, h * S
+        p_rgb = self._hex_rgb(parent_bg)
+        f_rgb = self._hex_rgb(fill)
+        e_rgb = self._hex_rgb(edge)
+        sh_rgb = self._hex_rgb(sh)
+        hi_rgb = self._hex_rgb(top_hi) if top_hi else (255, 255, 255)
+
+        canvas = Image.new("RGBA", (W, H), p_rgb + (255,))
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        r_px = max(4, min(rad * S, (W - 4) // 2, (H - depth * S - 4) // 2))
+        sw = max(4, int(round(1.05 * S)))
+
+        if show_shadow and depth > 0:
+            d.rounded_rectangle(
+                [1, depth * S, W - 2, H - 2],
+                radius=r_px, fill=sh_rgb + (255,),
+            )
+
+        y_top = dy * S
+        y_bot = H - 2 - (depth - dy) * S
+        # 顶边内侧柔和光泽（仅当与底色对比柔和时轻描，绝不在白色按钮顶部画深色横线）
+        d.rounded_rectangle([1, y_top, W - 2, y_bot], radius=r_px, fill=f_rgb + (255,), outline=e_rgb + (255,), width=sw)
+        if top_hi:
+            d.line(
+                [(r_px, y_top + sw + 1), (W - 2 - r_px, y_top + sw + 1)],
+                fill=hi_rgb + (165,), width=max(2, S // 2),
+            )
+
+        comp = Image.alpha_composite(canvas, layer).resize((w, h), Image.LANCZOS)
+        photo = ImageTk.PhotoImage(comp)
+        if len(self._btn_img_cache) > 256:
+            self._btn_img_cache.clear()
+        self._btn_img_cache[key] = photo
+        return photo
+
     def _mkbtn(self, parent, text, cmd, primary=False, font_size=9, in_header=False, fixed_width=None):
-        """圆角胶囊按钮：主按钮用鲸尾天蓝；顶栏次级用深靛磨砂；正文次级用海盐冰蓝描边。"""
+        """立体柔和超采样圆角胶囊按钮：随按钮当前明暗自动匹配柔和投影与边线，无锯齿无黑边。"""
         import tkinter.font as tkfont
 
         if primary:
-            bg, abg, edge, fg = ACCENT, ACCENT_HOVER, ACCENT, "#ffffff"
+            bg, abg, edge = ACCENT, ACCENT_HOVER, "#245740"
+            fg = "#ffffff"
         elif in_header:
-            bg, abg, edge, fg = HEADER_BTN, HEADER_BTN_HOVER, HEADER_BTN_EDGE, HEADER_FG
+            bg, abg, edge = HEADER_BTN, HEADER_BTN_HOVER, HEADER_BTN_EDGE
+            fg = HEADER_FG
         else:
-            bg, abg, edge, fg = BTN_BG, CARD_HOVER, BORDER, TEXT_SOFT
+            bg, abg, edge = BTN_BG, "#e6f0e1", BORDER
+            fg = TEXT_SOFT
 
         try:
             parent_bg = parent.cget("bg")
@@ -826,9 +924,10 @@ class App:
 
         weight = "bold" if primary else "normal"
         fnt = tkfont.Font(family=FONT, size=font_size, weight=weight)
-        padx = int((13 if primary else 11) * self.ui)
-        pady = int(5 * self.ui)
-        rad = int(8 * self.ui)
+        padx = int((14 if primary else 12) * self.ui)
+        pady = int(5.5 * self.ui)
+        rad = int(9 * self.ui)
+        depth = max(1, int(round(1.5 * self.ui)))
 
         cv = tk.Canvas(parent, bg=parent_bg, bd=0, highlightthickness=0, cursor="hand2")
         st = {
@@ -838,20 +937,22 @@ class App:
             "abg": abg,
             "edge": edge,
             "fg": fg,
+            "in_header": in_header or primary,
             "state": "normal",
             "hover": False,
             "down": False,
             "size": None,
             "fixed_w": fixed_width,
+            "photo": None,
         }
 
         def measure():
             tw = fnt.measure(st["text"])
             if st["fixed_w"]:
-                w = max(st["fixed_w"], tw + int(12 * self.ui))
+                w = max(st["fixed_w"], tw + int(14 * self.ui))
             else:
                 w = tw + 2 * padx
-            h = fnt.metrics("linespace") + 2 * pady
+            h = fnt.metrics("linespace") + 2 * pady + depth
             cv.configure(width=w, height=h)
             return w, h
 
@@ -865,12 +966,34 @@ class App:
             st["size"] = (w, h)
             cv.delete("btn")
             disabled = st["state"] == "disabled"
-            fill = st["abg"] if (not disabled and (st["hover"] or st["down"])) else st["bg"]
+            hot = not disabled and (st["hover"] or st["down"])
+            fill = st["abg"] if hot else st["bg"]
             fg_col = SUB if disabled else st["fg"]
-            edge_col = BORDER if disabled else st["edge"]
-            self._draw_round_rect(cv, 0, 0, w - 1, h - 1, rad, fill=fill, outline=edge_col, tags="btn")
+            fr, fg_c, fb = self._hex_rgb(fill)
+            is_dark = (0.299 * fr + 0.587 * fg_c + 0.114 * fb) < 145.0
+            if is_dark:
+                aedge = "#193e2d"
+                sh_col = "#214b37"
+                top_hi = "#4b8e6f"
+            else:
+                aedge = ACCENT
+                sh_col = "#bfd0be" if st["in_header"] else CARD_SHADOW
+                top_hi = "#ffffff"
+            edge_col = BORDER if disabled else (aedge if hot else st["edge"])
             dy = 1 if (st["down"] and not disabled) else 0
-            cv.create_text(w // 2, h // 2 + dy, text=st["text"], fill=fg_col, font=fnt, tags="btn")
+            show_sh = (not disabled) and (not st["down"])
+            photo = self._render_capsule_photo(
+                w, h, parent_bg, fill, edge_col, sh_col,
+                "" if disabled else top_hi, rad, depth, dy, show_sh,
+            )
+            if photo is not None:
+                st["photo"] = photo
+                cv.create_image(0, 0, image=photo, anchor="nw", tags="btn")
+            else:
+                if show_sh:
+                    self._draw_round_rect(cv, 0, depth, w - 1, h - 1, rad, fill=sh_col, outline="", tags="btn")
+                self._draw_round_rect(cv, 0, dy, w - 1, h - 1 - depth + dy, rad, fill=fill, outline=edge_col, tags="btn")
+            cv.create_text(w // 2, (h - depth) // 2 + dy, text=st["text"], fill=fg_col, font=fnt, tags="btn")
 
         def on_enter(_e):
             if st["state"] != "disabled":
@@ -964,17 +1087,25 @@ class App:
             cv.delete("pill")
             on = bool(var.get())
             if on:
-                fill = "#799ad4" if st["hover"] else HEADER_BTN
-                edge = GOLD_STAR if st["hover"] else "#b3d1fc"
+                fill = "#f2f9ee" if st["hover"] else "#f8fcf5"
+                edge = ACCENT if st["hover"] else "#76a27e"
                 fg_col = HEADER_FG
                 label = "✓ " + text
             else:
-                fill = "#6a8bc4" if st["hover"] else HEADER_R
-                edge = "#9bb8e8" if st["hover"] else "#809fd4"
+                fill = "#f3f6ef" if st["hover"] else "#e3ece0"
+                edge = "#85a689" if st["hover"] else "#b6c9b4"
                 fg_col = HEADER_SUB
                 label = text
-            self._draw_round_rect(cv, 0, 0, w - 1, h - 1, rad, fill=fill, outline=edge, tags="pill")
-            cv.create_text(w // 2, h // 2, text=label, fill=fg_col, font=fnt, tags="pill")
+            photo = self._render_capsule_photo(
+                w, h, parent_bg, fill, edge, "#c4d3c2", "#ffffff", rad, 1, 0, True,
+            )
+            if photo is not None:
+                st["photo"] = photo
+                cv.create_image(0, 0, image=photo, anchor="nw", tags="pill")
+            else:
+                self._draw_round_rect(cv, 0, 1, w - 1, h - 1, rad, fill="#c4d3c2", outline="", tags="pill")
+                self._draw_round_rect(cv, 0, 0, w - 1, h - 2, rad, fill=fill, outline=edge, tags="pill")
+            cv.create_text(w // 2, (h - 1) // 2, text=label, fill=fg_col, font=fnt, tags="pill")
 
         def on_click(_e):
             var.set(not bool(var.get()))
@@ -1090,7 +1221,7 @@ class App:
         cv.bind("<Configure>", draw)
 
     def _build_ui(self) -> None:
-        # 顶栏：鲸娘宝石蓝底色（与 Win11 标题栏无缝一体），角色后方叠加无边框珍珠月晕提升辨识度，下方以柔浪渐入雾蓝底色
+        # 顶栏：晴岚竹影青瓷底色（与 Win11 标题栏无缝一体），角色后方叠加无边框玉竹月晕提升辨识度，下方以柔波渐入竹纸白底
         header = tk.Frame(self.root, bg=HEADER_R, height=self.head_h)
         header.pack(fill="x")
         header.pack_propagate(False)
@@ -1104,15 +1235,15 @@ class App:
         if self.mascot is not None:
             mx = tx + self.mascot.width() // 2
             my = self.head_h // 2
-            # 18 层羽化珍珠柔光晕：无硬圆边框，既不遮挡发梢尾鳍，又让蓝衣蓝发在亮柔光前清晰跳脱
+            # 18 层羽化宣纸竹晕衬出罗小黑黑发竹耳轮廓
             r_in = self.mascot.width() * 0.25
-            r_out = self.mascot.width() * 0.62
+            r_out = self.mascot.width() * 0.60
             c_out = tuple(int(HEADER_L[i : i + 2], 16) for i in (1, 3, 5))
-            c_in = (252, 254, 255)
+            c_in = (252, 251, 245)
             steps = 18
             for i in range(steps):
                 t = i / (steps - 1)
-                e = t ** 1.35
+                e = t ** 1.45
                 rad = r_out - (r_out - r_in) * t
                 col = "#%02x%02x%02x" % tuple(
                     int(c_out[k] + (c_in[k] - c_out[k]) * e) for k in range(3)
@@ -1136,7 +1267,7 @@ class App:
             )
             brand.create_text(
                 sx + int(9 * self.ui), sy - int(5 * self.ui),
-                text="✧", fill="#d7e6ff", font=(FONT, 7), anchor="w",
+                text="✧", fill="#538632", font=(FONT, 7), anchor="w",
             )
 
         acts = tk.Frame(header, bg=HEADER_R)
@@ -1163,7 +1294,7 @@ class App:
         # 正文小按钮（移除 / 换文档 / 历史 / 复制 / 清空）采用与「历史」统一的固定宽高，不被文字长度或文档描述挤压
         self._small_btn_w = int(45 * self.ui)
 
-        # 文档栏：磨砂冰蓝圆角玻璃条，承接海浪渐变并框住文档状态与按钮
+        # 文档栏：磨砂樱奶圆角玻璃条，承接柔波渐变并框住文档状态与按钮
         doc_wrap = tk.Frame(self.root, bg=BG)
         doc_wrap.pack(fill="x", padx=12, pady=(2, 2))
         docrow, _ = self._card(doc_wrap, BG, pad=6, radius=10, fill_color=GLASS, fill="x")
@@ -1225,7 +1356,7 @@ class App:
             sel_inner,
             orient="vertical",
             command=self.txt_sel.yview,
-            style="Ocean.Vertical.TScrollbar",
+            style="Xiaohei.Vertical.TScrollbar",
         )
         self.txt_sel.configure(yscrollcommand=ask_sb.set)
         ask_sb.pack(side="right", fill="y", padx=(2, 5), pady=3)
@@ -1279,7 +1410,7 @@ class App:
             inactiveselectbackground=SEL,
         )
         sb = ttk.Scrollbar(
-            ans_inner, orient="vertical", command=self.txt_ans.yview, style="Ocean.Vertical.TScrollbar"
+            ans_inner, orient="vertical", command=self.txt_ans.yview, style="Xiaohei.Vertical.TScrollbar"
         )
         self.txt_ans.configure(yscrollcommand=sb.set)
         sb.pack(side="right", fill="y", padx=(2, 5), pady=6)
@@ -1307,7 +1438,7 @@ class App:
         )
         btn_copy.pack(side="right", padx=(0, 6))
 
-        # 状态灯：监听中亮绿色，暂停时为晴空深雾蓝
+        # 状态灯：监听中亮翠绿，暂停时为深梅子可可色
         self.dot = tk.Label(fbar, text="●", fg=SUB, bg=FOOT_BG, font=(FONT, 8))
         self.dot.pack(side="left", padx=(2, 6))
         self.status = tk.Label(
@@ -1327,7 +1458,7 @@ class App:
             pass
         try:
             style.layout(
-                "Ocean.Vertical.TScrollbar",
+                "Xiaohei.Vertical.TScrollbar",
                 [
                     (
                         "Vertical.Scrollbar.trough",
@@ -1343,17 +1474,34 @@ class App:
         except Exception:
             pass
         style.configure(
-            "Ocean.Vertical.TScrollbar",
-            background="#adc8ec",
+            "Xiaohei.Vertical.TScrollbar",
+            background="#bccbb9",
             troughcolor=CARD,
             bordercolor=CARD,
-            arrowcolor="#4a72ad",
-            darkcolor="#adc8ec",
-            lightcolor="#adc8ec",
+            arrowcolor="#546b5a",
+            darkcolor="#bccbb9",
+            lightcolor="#bccbb9",
             gripcount=0,
             width=max(5, int(6 * self.ui)),
         )
-        style.map("Ocean.Vertical.TScrollbar", background=[("active", "#7aa5df")])
+        style.map("Xiaohei.Vertical.TScrollbar", background=[("active", "#9cb299")])
+        style.configure(
+            "Xiaohei.TCombobox",
+            fieldbackground=CARD,
+            background=BTN_BG,
+            foreground=FG,
+            bordercolor=BORDER,
+            lightcolor=CARD,
+            darkcolor=CARD,
+            arrowcolor=SUB,
+            padding=4,
+        )
+        style.map(
+            "Xiaohei.TCombobox",
+            fieldbackground=[("readonly", CARD)],
+            selectbackground=[("readonly", CARD)],
+            selectforeground=[("readonly", FG)],
+        )
 
         # 记录提问卡片的默认高度：拖动窗口上边缘时由它吸收高度变化
         self.root.update_idletasks()
@@ -1558,53 +1706,66 @@ class App:
             self.lbl_doc.config(text=f"正在解析 {len(unique)} 个文档…", fg=SUB)
             if not quiet:
                 self.status.config(text=f"正在解析 {len(unique)} 个文档…")
-        self.btn_doc.config(state="disabled")
+        try:
+            self.btn_doc.config(state="disabled")
+        except Exception:
+            log("禁用文档按钮异常\n" + traceback.format_exc())
 
         def work():
-            docs = []
-            failed = []
-            for path in unique:
-                name = path.name
-                try:
-                    text = normalize_text(read_document(path))
-                except Exception as e:
-                    failed.append(f"{name}（{e}）")
-                    continue
-                if not text.strip():
-                    failed.append(f"{name}（未提取到文字）")
-                    continue
-                try:
-                    chunks = tuple(split_chunks(text))
-                    grams = tuple(_bigrams(c) for c in chunks)
-                    mtime = path.stat().st_mtime
-                except Exception as e:
-                    failed.append(f"{name}（{e}）")
-                    continue
-                docs.append(
-                    {
-                        "path": path,
-                        "name": name,
-                        "text": text,
-                        "chunks": chunks,
-                        "grams": grams,
-                        "mtime": mtime,
-                    }
+            try:
+                docs = []
+                failed = []
+                for path in unique:
+                    name = path.name
+                    try:
+                        text = normalize_text(read_document(path))
+                    except Exception as e:
+                        failed.append(f"{name}（{e}）")
+                        continue
+                    if not text.strip():
+                        failed.append(f"{name}（未提取到文字）")
+                        continue
+                    try:
+                        chunks = tuple(split_chunks(text))
+                        gram_list = []
+                        for ci, c in enumerate(chunks):
+                            gram_list.append(_bigrams(c))
+                            # 定期让出 GIL，避免大文档建索引期间阻塞全局鼠标钩子回调
+                            if (ci & 31) == 31:
+                                time.sleep(0)
+                        grams = tuple(gram_list)
+                        mtime = path.stat().st_mtime
+                    except Exception as e:
+                        failed.append(f"{name}（{e}）")
+                        continue
+                    docs.append(
+                        {
+                            "path": path,
+                            "name": name,
+                            "text": text,
+                            "chunks": chunks,
+                            "grams": grams,
+                            "mtime": mtime,
+                        }
+                    )
+                if not docs:
+                    msg = "；".join(failed) if failed else "未选择有效文档"
+                    self.msg_q.put(("doc_error", dgen, msg))
+                    return
+                self.msg_q.put(
+                    (
+                        "doc",
+                        dgen,
+                        {
+                            "docs": docs,
+                            "failed": failed,
+                            "quiet": quiet,
+                        },
+                    )
                 )
-            if not docs:
-                msg = "；".join(failed) if failed else "未选择有效文档"
-                self.msg_q.put(("doc_error", dgen, msg))
-                return
-            self.msg_q.put(
-                (
-                    "doc",
-                    dgen,
-                    {
-                        "docs": docs,
-                        "failed": failed,
-                        "quiet": quiet,
-                    },
-                )
-            )
+            except BaseException as exc:
+                log("文档后台解析异常\n" + traceback.format_exc())
+                self.msg_q.put(("doc_error", dgen, f"解析失败：{exc}"))
 
         threading.Thread(target=work, daemon=True).start()
 
@@ -1734,12 +1895,15 @@ class App:
 
     # ------------------------------------------------------------ 监听状态
     def toggle_listen(self) -> None:
+        self._resume_listen_on_restore = False
+        self.press = None
         self.listening = not self.listening
         if self.listening:
+            self._ensure_mouse_listener(refresh=True)
             self.dot.config(fg=OK)
             self.btn_listen.config(text="暂停", bg=CARD, activebackground=CARD_HOVER,
                                   fg=FG, activeforeground=FG,
-                                  highlightbackground="#a3c5f5")
+                                  highlightbackground="#8eaf90")
             self.status.config(text="监听中 · Ctrl+Alt+Q 暂停")
             self.root.attributes("-topmost", self.var_top.get())
         else:
@@ -1749,14 +1913,25 @@ class App:
                                    highlightbackground=ACCENT)
             self.status.config(text="已暂停 · 点「开始检测」生效")
 
+    def _restore_listen_if_needed(self) -> None:
+        """从任务栏/托盘恢复时，自动恢复最小化前开启的划词监听并刷新鼠标钩子。"""
+        if self._resume_listen_on_restore:
+            self._resume_listen_on_restore = False
+            if not self.listening:
+                self.toggle_listen()
+                return
+        if self.listening:
+            self._ensure_mouse_listener(refresh=True)
+
     def _on_minimize(self, event=None) -> None:
-        """窗口最小化时自动暂停检测，并显示悬浮的鲸鱼娘桌宠。"""
+        """窗口最小化时自动暂停检测，并显示悬浮的罗小黑桌宠。"""
         if event is not None and event.widget is not self.root:
             return
         try:
             if self.root.state() == "iconic":
                 if self.listening:
                     self.toggle_listen()
+                    self._resume_listen_on_restore = True
                     self.status.config(text="窗口已最小化 · 检测已暂停")
                 if self.cfg.get("pet_enabled") and not self.pet_exited:
                     self._show_pet()
@@ -1764,27 +1939,82 @@ class App:
         except Exception:
             log("最小化处理失败\n" + traceback.format_exc())
 
-    # ------------------------------------------------------------ 桌宠
+    # ------------------------------------------------------------ 桌宠与多屏边界适配
     PET_MIN = 48
     PET_MAX = 320
     PET_STEP = 16
 
-    def _clamp_pet_pos(self, x: float, y: float, size: int) -> tuple:
-        """把桌宠姿态图左上角限制在屏幕内，保证整个窗口（含跳跃留白）不越界。
+    def _all_monitor_rects(self) -> list:
+        """枚举 Windows 全部已连接显示器（含外接副屏、左/上方负坐标扩展屏）矩形列表。"""
+        rects = []
+        try:
+            u = ctypes.windll.user32
+            MONITORENUMPROC = ctypes.WINFUNCTYPE(
+                ctypes.c_int,
+                ctypes.c_void_p,
+                ctypes.c_void_p,
+                ctypes.POINTER(wintypes.RECT),
+                ctypes.c_ssize_t,
+            )
 
-        返回的是姿态图左上角坐标；窗口原点需再减去 pet_layout 的边距。
-        屏幕分辨率变化、或换机后旧坐标超出范围时，这个方法保证桌宠仍可见。
+            def _cb(_hmon, _hdc, lprc, _data):
+                r = lprc.contents
+                rects.append((int(r.left), int(r.top), int(r.right), int(r.bottom)))
+                return 1
+
+            u.EnumDisplayMonitors(None, None, MONITORENUMPROC(_cb), 0)
+        except Exception:
+            pass
+        if not rects:
+            sw = max(320, int(self.root.winfo_screenwidth()))
+            sh = max(240, int(self.root.winfo_screenheight()))
+            rects.append((0, 0, sw, sh))
+        return rects
+
+    def _monitor_for_point(self, cx: int, cy: int) -> tuple:
+        """返回距 (cx, cy) 最近的显示器矩形 (left, top, right, bottom)。"""
+        rects = self._all_monitor_rects()
+        best = rects[0]
+        best_d2 = None
+        for ml, mt, mr, mb in rects:
+            px = max(ml, min(cx, mr))
+            py = max(mt, min(cy, mb))
+            d2 = (cx - px) * (cx - px) + (cy - py) * (cy - py)
+            if best_d2 is None or d2 < best_d2:
+                best_d2 = d2
+                best = (ml, mt, mr, mb)
+        return best
+
+    def _clamp_pet_pos(self, x: float, y: float, size: int) -> tuple:
+        """支持外接显示器（副屏）：根据桌宠中心自动吸附当前/目标显示器，并允许平滑跨屏拖拽。
+
+        返回姿态图左上角坐标；窗口原点需再减去 pet_layout 的边距。
         """
-        sw = self.root.winfo_screenwidth()
-        sh = self.root.winfo_screenheight()
         try:
             w, h, lm, tm = pet_layout(size)
         except Exception:
             w = h = size
             lm = tm = 0
-        x = max(lm, min(int(x), max(lm, sw - w + lm - 8)))
-        y = max(tm, min(int(y), max(tm, sh - h + tm - 8)))
-        return x, y
+        rects = self._all_monitor_rects()
+        ix, iy = int(x), int(y)
+        cx, cy = ix + size // 2, iy + size // 2
+        ml, mt, mr, mb = self._monitor_for_point(cx, cy)
+
+        # 检查该显示器四边是否紧邻其他副屏，若相邻则允许流畅跨过接缝不被回弹挡住
+        has_left = any(r2 <= ml + 2 and not (b2 <= mt or t2 >= mb) and (ml - r2) <= 48 for _, t2, r2, b2 in rects if (t2, b2) != (mt, mb) or r2 != mr)
+        has_right = any(l2 >= mr - 2 and not (b2 <= mt or t2 >= mb) and (l2 - mr) <= 48 for l2, t2, _, b2 in rects if (t2, b2) != (mt, mb) or l2 != ml)
+        has_top = any(b2 <= mt + 2 and not (r2 <= ml or l2 >= mr) and (mt - b2) <= 48 for l2, _, r2, b2 in rects if (l2, r2) != (ml, mr) or b2 != mb)
+        has_bot = any(t2 >= mb - 2 and not (r2 <= ml or l2 >= mr) and (t2 - mb) <= 48 for l2, t2, r2, _ in rects if (l2, r2) != (ml, mr) or t2 != mt)
+
+        seam = max(16, size // 2)
+        min_x = (ml - seam) if has_left else (ml + lm)
+        max_x = (mr + seam - size) if has_right else max(ml + lm, mr - w + lm - 8)
+        min_y = (mt - seam) if has_top else (mt + tm)
+        max_y = (mb + seam - size) if has_bot else max(mt + tm, mb - h + tm - 8)
+
+        x_out = max(min_x, min(ix, max(min_x, max_x)))
+        y_out = max(min_y, min(iy, max(min_y, max_y)))
+        return x_out, y_out
 
     def _pet_loader(self, name: str):
         """桌宠姿态图：pet/<状态>.png；某个姿态图缺失时由引擎回退到顶栏形象图。"""
@@ -1795,60 +2025,161 @@ class App:
         return Image.open(resource_path(f"pet/{name}.png"))
 
     def _pet_trigger(self, state: str, hold: float = None) -> None:
-        """触发桌宠的一个临时形态（吓一跳 / 捧元宝），到时自动回到基础形态。"""
+        """触发桌宠的一个临时形态（受惊变小猫 / 眼冒金星），到时通过 1 秒动作平滑回原形态。"""
         if self.pet_anim is not None:
             self.pet_anim.trigger(state, hold)
 
-    # ------------------------------------------------------------ 发呆语料与自然节奏
+    def _show_pet_talk(self, text: str, stay_ms: int = 2600, cooldown: float = 0.0) -> None:
+        """不抢余额展示的非侵入式桌宠对话冒泡。"""
+        if (
+            self.pet is None
+            or self.balance_loading
+            or (self._bubble_kind == "balance" and self.balance_bubble is not None)
+        ):
+            return
+        now_m = time.monotonic()
+        if cooldown > 0.0 and (now_m - self._last_work_bubble_at) < cooldown:
+            return
+        self._last_work_bubble_at = now_m
+        self._show_balance_bubble(text, stay_ms=stay_ms, kind="idle")
+
+    # ------------------------------------------------------------ 发呆与工作语料、自然节奏
     IDLE_CORPUS = (
         "好无聊啊…",
         "好饿啊…",
-        "唔…好无聊，想转圈圈…",
-        "盯——（放空发呆中）",
-        "呼啊…有点犯困了…",
-        "发呆也是一种节能模式哦…",
-        "尾巴摇着摇着，就忘了刚才在想什么…",
-        "今天的海水好像格外安静呢…",
-        "数羊中…一只鲸鱼、两只鲸鱼…",
-        "放大镜里好像什么也没有动静…",
-        "呜…没人陪我玩的话我就继续冒泡啦",
-        "噗噜噗噜…（吐泡泡）",
-        "刚才好像有小星星闪过去了？错觉吗…",
-        "肚子好像在咕噜咕噜叫了…",
-        "好想吃香喷喷的小鱼干…",
-        "现在要是能喝到一口冰奶茶就好了…",
-        "呜，饿得放大镜都快拿不动了…",
-        "今天下一顿吃什么好呢…",
-        "好想啃一块海盐芝士小蛋糕…",
-        "好像闻到了好吃的味道…（其实是幻觉）",
-        "有认真学习吗？",
-        "看得累了的话，记得眨眨眼休息一下哦",
-        "遇到看不懂的句子，随时划词问我呀～",
-        "坐太久啦，要不要起来伸个懒腰？",
-        "偷偷看你一眼…嗯，继续加油！",
-        "我的放大镜随时待命，有需要就点我哦～",
-        "记得喝口水润润嗓子呀",
-        "一点点积累起来，已经进步很多啦",
-        "小鲸鱼游啊游…游到桌面角落休息…",
-        "头上的蕾丝发箍歪了没有呀？",
-        "用放大镜追鼠标指针，好像在捉萤火虫",
-        "好想潜回深海里打个滚…",
-        "听说认真的人身上会发光，我用放大镜瞧瞧！",
-        "要是我靠着桌面睡着了，记得轻轻叫醒我哦",
-        "外面的云飘得好慢呀…",
-        "晃晃小鲸尾～心情变好一点了吗？",
-        "呼…把烦恼装进泡泡里吹走吧",
+        "变回小黑猫省点妖力，呼噜呼噜…",
+        "再不充点灵力，黑发又要褪成白毛啦…",
+        "尾巴摇一摇～今天的桌面好安静呀…",
+        "（团成一团小黑球，假装自己是一枚黑煤球）",
+        "唔…想咬一口热乎乎的烤小鱼串…",
+        "要是能再来一个香喷喷的酱油肉包就好了…",
+        "好想啃酥脆流汁的大鸡腿和草莓小蛋糕…",
+        "师父去哪儿忙了呀…留小黑自己看桌面…",
+        "比丢别乱跑，不许偷吃我的小鱼干！",
+        "呜…妖力快耗光了，让我趴桌上眯三秒钟…",
+        "白发状态有点费神，先用黑猫形态节能中…",
+        "呼啊…黑眼睛放空中（盯——）",
+        "趴在任务栏边缘晒太阳，好惬意呀…",
+        "哼哼…（晃着绿色大耳朵打节拍）",
+        "刚才是不是有鼠标在蹭我耳朵？…好像没有",
+        "把放大镜摆在爪边，随时准备破案！",
+        "换件白T恤干饭心情都变好啦～",
+        "认真学习的话，妖力可是会悄悄涨起来的哦",
+        "看累了记得眨眨眼、喝口水歇一歇呀～",
+        "遇到看不懂的句子，随时划词叫醒小黑呀！",
+        "坐太久啦，要不要伸个懒腰学小黑猫弓弓背？",
+        "偷偷瞄你一眼…嗯，继续加油！",
+        "小黑的灵质搜索随时待命，点一下我就变身啦",
+        "要是点太重吓到我，可是会“嘭”地炸毛变回小黑猫的！",
+        "记得去“设置”顺手瞄瞄余额～（眼冒金星）",
+        "桌面风好轻呀…耳朵尖都软绵绵的…",
+        "一点点积累起来，已经很厉害啦！",
+        "一只黑猫、两只黑猫…（数着数着犯困了）",
+        "放大镜里亮晶晶的，好像藏着今天的好运！",
+        "外面的云飘得好慢…像白发模式蓬蓬的卷毛",
+        "小黑不挑食，烤鱼包子奶茶全都要！",
+        "要是我睡着了，左键戳一戳就把我吓醒吧～",
+        "嘿咻，换个坐姿继续帮主人守住桌面！",
+        "今天也要元气满满哦，喵呜～",
     )
 
     IDLE_FOLLOWUPS = {
-        "好无聊啊…": ("没人理我的话，就自己吐泡泡玩好啦…", "噗噜…噗噜…（自言自语中）"),
-        "好饿啊…": ("好想吃香喷喷的小鱼干…", "是不是该去觅食补充能量了呀？"),
-        "呼啊…有点犯困了…": ("再眯三秒钟…就三秒…", "唔，打起精神来！"),
-        "今天下一顿吃什么好呢…": ("想喝热乎乎的浓汤配小面包…",),
+        "好无聊啊…": ("没人理小黑的话，我就缩成黑猫球打盹啦…", "咕噜…咕噜…（自言自语晃尾巴中）"),
+        "好饿啊…": ("好想吃香喷喷的烤鱼串和酱油大肉包…", "听说认真学习就能解锁宵夜能量补给！"),
+        "再不充点灵力，黑发又要褪成白毛啦…": ("不过白发看着也挺酷的，对吧？", "快去让我吸口高浓度灵气（比如提问几道题）～"),
+        "呜…妖力快耗光了，让我趴桌上眯三秒钟…": ("就眯三秒…不许笑话本喵…",),
     }
 
+    QA_START_CORPUS = (
+        "收到！架起放大镜仔细端详中…",
+        "嗡——灵力解析发动，马上看清这段内容！",
+        "别急呀，小黑正在动用妖力速查！",
+        "让我凑近看看里面藏了什么门道～",
+        "全力分析中！白发模式也要稳稳拿捏！",
+        "正在翻找关联线索，马上给你整理出来～",
+    )
+
+    QA_DONE_CORPUS = (
+        "搞定啦！快从最上面开始瞧瞧吧～",
+        "解析完成！小黑厉害吧，夸夸我～",
+        "呼～查清楚了！有疑问再划词叫我！",
+        "完美交卷！奖励小黑一串小烤鱼吧！",
+    )
+
+    PET_PAT_CAT_CORPUS = (
+        "喵～",
+        "喵～（呼噜呼噜…顺毛好舒服～）",
+        "喵～（眯起眼睛享受地蹭蹭～）",
+    )
+
+    PET_PAT_HUMAN_CORPUS = (
+        "嘿嘿，别老揉我脑袋啦，会长不高的！",
+        "哼哼～看在烤鱼的份上让你摸一下！",
+        "好啦好啦，蓬蓬头发都要揉乱啦～",
+        "满血复活！随时帮师父查资料！",
+    )
+
+    MARTIAL_SHOUT_CORPUS = (
+        "嘿～",
+        "哈～",
+        "嚯～！",
+        "嘿呀～",
+        "嘿～哈～！",
+    )
+
+    WHITE_MARTIAL_STATES = frozenset((
+        "idle_depleted", "idle_wushu_2", "idle_wushu_3",
+        "idle_white_tee", "idle_white_tee_2",
+        "idle_white_hoodie", "idle_white_hoodie_2",
+    ))
+
+    def _pick_martial_shout(self) -> str:
+        last = getattr(self, "_last_martial_shout", "")
+        choices = [s for s in self.MARTIAL_SHOUT_CORPUS if s != last] or list(self.MARTIAL_SHOUT_CORPUS)
+        pick = random.choice(choices)
+        self._last_martial_shout = pick
+        return pick
+
+    def _tick_martial_bubble(self) -> None:
+        """白发人形态打拳练功时，配合动作节奏自然冒出「嘿～」「哈～」武术气泡。"""
+        if (
+            self.pet is None
+            or self.pet_anim is None
+            or self.root.state() not in ("iconic", "withdrawn")
+            or self.balance_loading
+            or self.pet_drag is not None
+            or self.pet_anim.working
+            or self.pet_anim.hovering
+            or self.pet_anim.overlay is not None
+        ):
+            self._martial_active_state = None
+            return
+        try:
+            vis = self.pet_anim.active_visual_state()
+        except Exception:
+            return
+        now_m = time.monotonic()
+        if vis not in self.WHITE_MARTIAL_STATES:
+            self._martial_active_state = None
+            return
+        # 切换进白发练拳态后先无聊约 3.4s，正式开始出招后约 0.5s 呼喝第一声，随后每隔 4.6~6.8s 呼喝一声
+        base_group = "wushu" if vis in ("idle_depleted", "idle_wushu_2", "idle_wushu_3") else vis.replace("_2", "")
+        if getattr(self, "_martial_active_state", None) != base_group:
+            self._martial_active_state = base_group
+            self._next_martial_shout_at = now_m + 3.9
+            return
+        if now_m >= getattr(self, "_next_martial_shout_at", 0.0) and self.balance_bubble is None:
+            self._next_martial_shout_at = now_m + random.uniform(4.6, 6.8)
+            self._show_balance_bubble(self._pick_martial_shout(), stay_ms=1750, kind="idle")
+
     def _pick_idle_line(self) -> str:
-        """从发呆语料库抽取不连续重复的台词，并按时段混入贴近生活的问候。"""
+        """从发呆语料库抽取不连续重复的台词，白发打拳态优先配武术呼喝，其余按时段混入问候。"""
+        if self.pet_anim is not None:
+            try:
+                if self.pet_anim.active_visual_state() in self.WHITE_MARTIAL_STATES:
+                    return self._pick_martial_shout()
+            except Exception:
+                pass
         if self._idle_followup:
             line = self._idle_followup
             self._idle_followup = None
@@ -1879,9 +2210,11 @@ class App:
         return line
 
     def _sync_pet_base(self) -> None:
-        """桌宠的基础形态跟随主窗口：最小化或托盘隐藏时发呆，否则认真观察。"""
+        """桌宠的基础形态跟随主窗口：最小化或托盘隐藏时进入黑猫/干饭发呆，否则进入认真观察。"""
         idle = self.root.state() in ("iconic", "withdrawn")
         if self.pet_anim is not None:
+            if idle:
+                self.pet_anim.set_working(False)
             self.pet_anim.set_base("idle" if idle else "observe")
         if idle:
             self._idle_first = True
@@ -1969,6 +2302,7 @@ class App:
                 return
             except Exception:
                 self.pet = None
+                self._pet_hwnd = 0
         if PetAnimator is None or pet_layout is None:
             log("桌宠动画引擎不可用，桌宠不显示")
             return
@@ -1991,7 +2325,7 @@ class App:
                 self._pet_loader,
                 log=lambda: log("桌宠动画帧渲染失败\n" + traceback.format_exc()),
             )
-            self.pet_anim.set_size(size)
+            self.pet_anim.set_size(size, fast=True)
         except Exception:
             self.pet_anim = None
             win.destroy()
@@ -2022,6 +2356,7 @@ class App:
         # 解除与主窗口的 owner 关系，避免主窗口最小化时桌宠被系统一并隐藏
         try:
             hwnd = self._hwnd(win)
+            self._pet_hwnd = hwnd
             if hwnd:
                 ctypes.windll.user32.SetWindowLongPtrW(hwnd, -8, 0)
         except Exception:
@@ -2086,7 +2421,8 @@ class App:
         if not d:
             return
         if not d["moved"]:
-            self._pet_trigger("startle")
+            # 人形被左键点击时触发约 1 秒非渐变人→兽变成“受惊小猫”，后续若回答/查余额立刻再 1 秒兽→人
+            self._pet_trigger("startle", hold=2.35)
             self._restore_from_pet()
             return
         try:
@@ -2104,8 +2440,12 @@ class App:
         if new_size != self.pet_size:
             self._resize_pet(new_size)
 
+    def _save_pet_size_debounced(self) -> None:
+        self._resize_save_after = None
+        save_config(self.cfg)
+
     def _resize_pet(self, new_size: int) -> None:
-        """滚轮缩放桌宠，以中心为锚点并保持在屏幕内。"""
+        """滚轮缩放桌宠：即时缩放当前帧零卡顿，以中心为锚点并保持在屏幕内，停止滚动后再保存配置。"""
         if self.pet is None or self.pet_anim is None or pet_layout is None:
             return
         try:
@@ -2114,22 +2454,36 @@ class App:
             x, y = self._clamp_pet_pos(cx - new_size // 2, cy - new_size // 2, new_size)
             w, h, lm, tm = pet_layout(new_size)
             self.pet_size = new_size
-            self.pet_anim.set_size(new_size)
+            self.pet_anim.set_size(new_size, fast=True)
             self.pet.geometry(f"{w}x{h}+{x - lm}+{y - tm}")
             self.pet.update_idletasks()
+            self.pet_anim._push(self.pet_anim._render(time.monotonic()))
             self._move_balance_bubble(x, y)
         except Exception:
             log("桌宠缩放失败\n" + traceback.format_exc())
             return
         self.cfg["pet_size"] = new_size
         self.cfg["pet_pos"] = [x, y]
-        save_config(self.cfg)
+        old_after = getattr(self, "_resize_save_after", None)
+        if old_after is not None:
+            try:
+                self.root.after_cancel(old_after)
+            except Exception:
+                pass
+        self._resize_save_after = self.root.after(320, self._save_pet_size_debounced)
 
     # ------------------------------------------------------------ 余额
     def _pet_menu(self, event) -> None:
-        """右键桌宠弹出的菜单。"""
+        """右键桌宠弹出的菜单：先快照此刻屏幕实际显示的形态，保证摸摸反应精确匹配当前随机态。"""
         if self.pet is None:
             return
+        self._pat_target_state = None
+        if self.pet_anim is not None:
+            try:
+                self._pat_target_state = self.pet_anim.active_visual_state()
+                self.pet_anim.hover(False)
+            except Exception:
+                pass
         menu = None
         try:
             menu = tk.Menu(
@@ -2142,6 +2496,7 @@ class App:
                 font=(FONT, 9),
                 bd=0,
             )
+            menu.add_command(label="摸摸小黑", command=self._pat_pet)
             menu.add_command(label="显示余额", command=self._start_balance_query)
             menu.add_command(label="退出", command=self._exit_pet)
             self._pet_menu_obj = menu
@@ -2154,6 +2509,27 @@ class App:
                     menu.grab_release()
                 except Exception:
                     pass
+
+    def _pat_pet(self) -> None:
+        """右键互动摸摸小黑：无论当前处于人态还是兽态，统一变成兽形态小黑猫享受抚摸并喵～。"""
+        cur_st = getattr(self, "_pat_target_state", None)
+        self._pat_target_state = None
+        if self.pet_anim is not None:
+            self.pet_anim.hover(False)
+            if not cur_st:
+                if hasattr(self.pet_anim, "active_visual_state"):
+                    cur_st = self.pet_anim.active_visual_state()
+                else:
+                    cur_st = getattr(self.pet_anim, "cur", "idle")
+        cur_st = cur_st or "idle"
+        is_loaf = cur_st in ("idle", "idle_yawn_1", "idle_yawn_2", "pat_cat_loaf")
+        is_cat = is_loaf or cur_st in ("idle_sit", "idle_sit_yawn", "startle", "pat_cat")
+        pat_state = "pat_cat_loaf" if is_loaf else "pat_cat"
+        line = "喵～" if is_loaf else random.choice(self.PET_PAT_CAT_CORPUS)
+        if self.pet_anim is not None:
+            # 人形态点摸摸会先演约 1.0s 人变猫烟云特效，再保留约 2.65s 享受被摸小猫态
+            self.pet_anim.trigger(pat_state, hold=2.65 if is_cat else 3.65)
+        self._show_pet_talk(line, stay_ms=2600 if is_cat else 3400)
 
     def _start_balance_query(self) -> None:
         """查询 DeepSeek 账户余额，在桌宠左上角用气泡显示。"""
@@ -2271,7 +2647,8 @@ class App:
         return u, g, BIH, BI, BLEND
 
     def _render_bubble_image(self, text: str, kind: str = "balance"):
-        """用 4 倍超采样绘制鲸鱼娘气泡：柔阴影 + 珍珠渐变底 + 无接缝细边 + 徽章 + 清晰文字。"""
+        """用 4 倍超采样绘制与人猫变身同款的「妖力化形烟云风」文字气泡：
+        蓬松多瓣暖白卡通云朵 + 森墨卡通描边 + 浅竹青赛璐珞云影 + 翡翠灵力弧环 + 竹金四角星辉。"""
         from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
         sc = self.ui
@@ -2289,126 +2666,186 @@ class App:
         tmp_draw = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
         line_boxes = [tmp_draw.textbbox((0, 0), ln or " ", font=font) for ln in lines]
         line_ws = [b[2] - b[0] for b in line_boxes]
-        ascent_pad = max(2, int(round(font_px * 1.38)))
-        tw = max(line_ws) if line_ws else int(40 * sc)
+        ascent_pad = max(2, int(round(font_px * 1.42)))
+        tw = max(line_ws) if line_ws else int(30 * sc)
         th = ascent_pad * len(lines)
 
-        badge_sz = max(14, int(round(16 * sc)))
+        badge_sz = max(16, int(round(18 * sc)))
         badge_gap = max(6, int(round(7 * sc)))
-        pad_l = max(10, int(round(11 * sc)))
-        pad_r = max(12, int(round(13 * sc)))
-        pad_v = max(8, int(round(9 * sc)))
+        pad_l = max(14, int(round(15 * sc)))
+        pad_r = max(16, int(round(17 * sc)))
+        pad_v = max(10, int(round(11 * sc)))
         bw = pad_l + badge_sz + badge_gap + tw + pad_r
-        bh = max(badge_sz + pad_v * 2, th + pad_v * 2)
+        bh = max(badge_sz + int(round(14 * sc)), th + pad_v * 2)
 
-        sp = max(6, int(round(7 * sc)))     # 四周柔阴影安全边距
-        tail_h = max(9, int(round(10 * sc)))
-        cw = bw + sp * 2
-        ch = bh + tail_h + sp * 2
-        rad = max(10, int(round(12 * sc)))
+        puff_out = max(3, int(round(3.0 * sc)))   # 微幅柔顺云弧起伏（仅约 2~2.5px 平滑绵柔起伏，无尖角波浪）
+        ring_extra = max(11, int(round(12 * sc))) # 左右翡翠灵力双光环安全边距
+        tail_h = max(14, int(round(15 * sc)))     # 右下角两粒圆润飘散小云泡高度
+        mx = puff_out + ring_extra
+        my_top = puff_out + max(7, int(round(8 * sc)))
+        cw = bw + mx * 2
+        ch = bh + my_top + puff_out + tail_h + max(5, int(round(6 * sc)))
 
         S = 4
         W, H = cw * S, ch * S
-        x0, y0 = sp * S, sp * S
-        x1, y1 = (sp + bw) * S, (sp + bh) * S
-        tail_anchor_x = x1 - max(18, int(round(20 * sc))) * S
-        tip_x = tail_anchor_x + int(round(11 * sc)) * S
-        tip_y = y1 + tail_h * S
+        x0, y0 = mx * S, my_top * S
+        x1, y1 = (mx + bw) * S, (my_top + bh) * S
+        rad = (y1 - y0) // 2
 
-        # 弯曲小尾巴（向右下方指向鲸鱼娘头顶左上角）
-        tail_pts = [
-            (tail_anchor_x - int(round(10 * sc)) * S, y1 - 2 * S),
-            (tail_anchor_x - int(round(4 * sc)) * S, y1 + int(round(4.5 * sc)) * S),
-            (tip_x, tip_y),
-            (tail_anchor_x + int(round(4 * sc)) * S, y1 + int(round(3.5 * sc)) * S),
-            (tail_anchor_x + int(round(6 * sc)) * S, y1 - 2 * S),
-        ]
-
-        # 1. 外轮廓遮罩 + 柔阴影层
-        outer = Image.new("L", (W, H), 0)
-        od = ImageDraw.Draw(outer)
-        od.rounded_rectangle([x0, y0, x1, y1], radius=rad * S, fill=255)
-        od.polygon(tail_pts, fill=255)
-
-        shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        sh_alpha = outer.point(lambda v: int(v * 0.24))
-        sh_layer = Image.new("RGBA", (W, H), (64, 98, 162, 255))
-        sh_layer.putalpha(sh_alpha)
-        shadow.paste(sh_layer, (0, int(round(2.5 * sc)) * S))
-        shadow = shadow.filter(ImageFilter.GaussianBlur(radius=2.6 * sc * S))
-
-        # 2. 气泡边框与内部渐层（使用腐蚀遮罩让边框沿圆角和尾巴一气呵成、无接缝）
-        bw_px = max(4, int(round(1.3 * sc * S)))
-        k_size = bw_px * 2 + 1
-        inner = outer.filter(ImageFilter.MinFilter(k_size))
-
+        # 与 pet_anim._poof_cloud_frame 完全同源的变身烟云赛璐珞配色
+        smoke_rim = (40, 68, 50)
+        smoke_fill = (253, 252, 246)
         if kind == "balance":
-            edge_rgb = (204, 154, 58)    # 香槟暖金边（呼应元宝与放大镜）
-            top_rgb = (255, 254, 249)    # 暖珍珠白
-            bot_rgb = (250, 243, 224)    # 淡香槟奶霜
-            glow_rgb = (253, 240, 200)
-            star_rgb = (206, 142, 26)
-            dot_rgb = (242, 194, 78)
+            smoke_sh = (232, 241, 204)
+            ring_col_1 = (152, 208, 76)
+            ring_col_2 = (238, 206, 72)
         else:
-            edge_rgb = (122, 166, 228)   # 鲸尾天蓝边（呼应 UI 色系）
-            top_rgb = (255, 255, 255)    # 珍珠白
-            bot_rgb = (232, 242, 254)    # 柔冰蓝
-            glow_rgb = (224, 239, 254)
-            star_rgb = (78, 140, 230)
-            dot_rgb = (132, 184, 246)
+            smoke_sh = (218, 239, 210)
+            ring_col_1 = (96, 194, 96)
+            ring_col_2 = (168, 228, 112)
 
-        border_img = Image.new("RGBA", (W, H), edge_rgb + (255,))
-        border_img.putalpha(outer)
+        # 1. 背景层：左右两端环抱云团的双层半透明翡翠/竹青妖力灵环弧（呼应人猫变身光环）
+        fx_bg = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        fd = ImageDraw.Draw(fx_bg)
+        cy_mid = 0.5 * (y0 + y1)
+        r_arc1 = rad + 3.6 * sc * S
+        r_arc2 = r_arc1 + 4.6 * sc * S
+        lcx = x0 + rad
+        rcx = x1 - rad
+        w_r1 = max(4, int(round(2.0 * sc * S)))
+        w_r2 = max(3, int(round(1.25 * sc * S)))
+        fd.arc([lcx - r_arc1, cy_mid - r_arc1, lcx + r_arc1, cy_mid + r_arc1],
+               start=124, end=236, fill=ring_col_1 + (210,), width=w_r1)
+        fd.arc([lcx - r_arc2, cy_mid - r_arc2, lcx + r_arc2, cy_mid + r_arc2],
+               start=138, end=222, fill=ring_col_2 + (155,), width=w_r2)
+        fd.arc([rcx - r_arc1, cy_mid - r_arc1, rcx + r_arc1, cy_mid + r_arc1],
+               start=-56, end=56, fill=ring_col_1 + (210,), width=w_r1)
+        fd.arc([rcx - r_arc2, cy_mid - r_arc2, rcx + r_arc2, cy_mid + r_arc2],
+               start=-42, end=42, fill=ring_col_2 + (155,), width=w_r2)
 
-        grad = Image.new("RGBA", (W, H))
-        gd = ImageDraw.Draw(grad)
-        span = max(1, (y1 + tail_h * S) - y0)
-        for yy in range(y0, min(H, y1 + tail_h * S + 2)):
-            t = min(1.0, max(0.0, (yy - y0) / span))
-            col = tuple(int(top_rgb[i] + (bot_rgb[i] - top_rgb[i]) * t) for i in range(3)) + (255,)
-            gd.line([(0, yy), (W, yy)], fill=col)
-        grad.putalpha(inner)
+        # 2. 构造平滑柔顺的微起伏云朵胶囊轮廓（上下仅 2~3 段极缓正弦柔弧，左右圆滑半圆，零尖锐波谷）
+        cloud_mask = Image.new("L", (W, H), 0)
+        md = ImageDraw.Draw(cloud_mask)
+        span_x = max(1.0, float(rcx - lcx))
+        # 短句仅 2 段轻柔微拱，长句最多 3 段舒展微拱，首尾导数为 0 与左右圆弧无缝相切
+        n_waves = 2 if span_x < 150 * sc * S else 3
+        wave_amp = 2.1 * sc * S
+        poly_pts = []
+        n_seg = 96
+        # 上沿：从左到右舒展微拱
+        for i in range(n_seg + 1):
+            u = i / n_seg
+            px = lcx + u * (rcx - lcx)
+            env = math.sin(math.pi * u) ** 0.85
+            swell = wave_amp * 0.5 * (1.0 - math.cos(2.0 * math.pi * n_waves * u)) * env
+            poly_pts.append((px, y0 - swell))
+        # 右端圆润半圆弧 (-90° -> +90°)
+        for i in range(1, 48):
+            ar = math.radians(-90.0 + 180.0 * i / 48.0)
+            s_cap = 1.1 * sc * S * (math.cos(ar) ** 2)
+            poly_pts.append((rcx + (rad + s_cap) * math.cos(ar), cy_mid + rad * math.sin(ar)))
+        # 下沿：从右到左舒展微拱
+        for i in range(n_seg + 1):
+            u = i / n_seg
+            px = rcx - u * (rcx - lcx)
+            env = math.sin(math.pi * u) ** 0.85
+            swell = wave_amp * 0.5 * (1.0 - math.cos(2.0 * math.pi * n_waves * u)) * env
+            poly_pts.append((px, y1 + swell))
+        # 左端圆润半圆弧 (+90° -> +270°)
+        for i in range(1, 48):
+            ar = math.radians(90.0 + 180.0 * i / 48.0)
+            s_cap = 1.1 * sc * S * (math.cos(ar) ** 2)
+            poly_pts.append((lcx + (rad + s_cap) * math.cos(ar), cy_mid + rad * math.sin(ar)))
 
-        # 顶部 1px 内高光，增加通透玻璃质感
-        hi = Image.new("L", (W, H), 0)
-        hd = ImageDraw.Draw(hi)
-        hd.rounded_rectangle(
-            [x0 + bw_px, y0 + bw_px, x1 - bw_px, y1 - bw_px],
-            radius=max(4, rad * S - bw_px), outline=210, width=max(2, int(S * 0.9)),
+        md.polygon(poly_pts, fill=255)
+
+        # 右下角两粒独立饱满圆润小烟云泡泡尾（轻微悬离底边，避免出现细窄连接缺口）
+        t1x = x1 - max(20, int(round(22 * sc))) * S
+        t1y = y1 + int(round(6.6 * sc)) * S
+        t1r = int(round(4.4 * sc)) * S
+        t2x = t1x + int(round(8.6 * sc)) * S
+        t2y = t1y + int(round(6.0 * sc)) * S
+        t2r = int(round(2.7 * sc)) * S
+        tip_x, tip_y = t2x + t2r, t2y + t2r
+        for tx_c, ty_c, tr_c in ((t1x, t1y, t1r), (t2x, t2y, t2r)):
+            md.ellipse([tx_c - tr_c, ty_c - tr_c, tx_c + tr_c, ty_c + tr_c], fill=255)
+
+        # 轻柔竹青环境底影
+        shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        sh_alpha = cloud_mask.point(lambda v: int(v * 0.17))
+        sh_layer = Image.new("RGBA", (W, H), (30, 58, 40, 255))
+        sh_layer.putalpha(sh_alpha)
+        shadow.paste(sh_layer, (0, int(round(2.4 * sc)) * S))
+        shadow = shadow.filter(ImageFilter.GaussianBlur(radius=2.5 * sc * S))
+
+        # 3. 三层变身烟云赛璐珞上色：外层森墨实线边 -> 中层浅竹青立体内影 -> 内层暖玉白蓬松云心
+        lw = max(5, int(round(1.55 * sc * S)))
+        sh_mask = cloud_mask.filter(ImageFilter.MinFilter(lw * 2 + 1))
+
+        # 云心向上微移并内缩，在每朵云瓣下沿自然留出与变身特效一致的浅竹青月牙云影！
+        sh_thick = max(5, int(round(2.1 * sc * S)))
+        core_eroded = sh_mask.filter(ImageFilter.MinFilter(sh_thick * 2 + 1))
+        core_shifted = Image.new("L", (W, H), 0)
+        core_shifted.paste(core_eroded, (0, -int(round(1.35 * sc * S))))
+        # 用 ImageChops.darker 保证上移后绝不越过 sh_mask 顶边描边
+        from PIL import ImageChops
+        core_mask = ImageChops.darker(sh_mask, core_shifted)
+
+        rim_layer = Image.new("RGBA", (W, H), smoke_rim + (255,))
+        rim_layer.putalpha(cloud_mask)
+
+        cel_sh_layer = Image.new("RGBA", (W, H), smoke_sh + (255,))
+        cel_sh_layer.putalpha(sh_mask)
+
+        core_layer = Image.new("RGBA", (W, H), smoke_fill + (255,))
+        # 在云心左侧画变身同款双色四角灵力星徽（竹青星 + 暖金星）
+        cd = ImageDraw.Draw(core_layer)
+        bcx = (mx + pad_l + badge_sz * 0.48) * S
+        bcy = 0.5 * (y0 + y1)
+
+        def draw_4star(draw_obj, sx, sy, sr, fill_rgba, outline_rgba=None):
+            sk = sr * 0.34
+            pts = [
+                (sx, sy - sr), (sx + sk, sy - sk), (sx + sr, sy), (sx + sk, sy + sk),
+                (sx, sy + sr), (sx - sk, sy + sk), (sx - sr, sy), (sx - sk, sy - sk),
+            ]
+            draw_obj.polygon(pts, fill=fill_rgba, outline=outline_rgba)
+
+        glow_r = badge_sz * 0.48 * S
+        cd.ellipse(
+            [bcx - glow_r, bcy - glow_r, bcx + glow_r, bcy + glow_r],
+            fill=(248, 241, 206, 255) if kind == "balance" else (228, 244, 216, 255),
         )
-        hi_crop = Image.new("L", (W, H), 0)
-        hi_crop.paste(hi.crop((0, 0, W, y0 + rad * S)), (0, 0))
-        hi_layer = Image.new("RGBA", (W, H), (255, 255, 255, 255))
-        hi_layer.putalpha(hi_crop)
+        main_star_col = (242, 192, 42, 255) if kind == "balance" else (128, 198, 64, 255)
+        sub_star_col = (138, 206, 70, 255) if kind == "balance" else (246, 204, 56, 255)
+        draw_4star(cd, bcx - badge_sz * 0.06 * S, bcy + badge_sz * 0.04 * S, badge_sz * 0.36 * S, main_star_col)
+        draw_4star(cd, bcx + badge_sz * 0.28 * S, bcy - badge_sz * 0.24 * S, badge_sz * 0.19 * S, sub_star_col)
+        core_layer.putalpha(core_mask)
 
-        # 3. 左侧小徽章（4 倍超采样，四角星光 + 小圆点/气泡）
-        bcx = (sp + pad_l + badge_sz * 0.5) * S
-        bcy = (sp + bh * 0.5) * S
-        gr = badge_sz * 0.52 * S
-        bd = ImageDraw.Draw(grad)
-        bd.ellipse([bcx - gr, bcy - gr, bcx + gr, bcy + gr], fill=glow_rgb + (255,))
-        sr = badge_sz * 0.36 * S
-        sk = sr * 0.32
-        s_pts = [
-            (bcx, bcy - sr), (bcx + sk, bcy - sk), (bcx + sr, bcy), (bcx + sk, bcy + sk),
-            (bcx, bcy + sr), (bcx - sk, bcy + sk), (bcx - sr, bcy), (bcx - sk, bcy - sk),
-        ]
-        bd.polygon(s_pts, fill=star_rgb + (255,))
-        dr = badge_sz * 0.13 * S
-        dx_c, dy_c = bcx + sr * 0.72, bcy - sr * 0.68
-        bd.ellipse([dx_c - dr, dy_c - dr, dx_c + dr, dy_c + dr], fill=dot_rgb + (255,))
+        # 4. 云朵外沿点缀 3 颗与变身烟雾完全同款的竹青/暖金四角星花（带细深绿描边，深浅壁纸皆醒目）
+        sp_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        spd = ImageDraw.Draw(sp_layer)
+        star_spots = (
+            (x0 + rad * 0.30, y0 - puff_out * S * 0.35, 3.6 * sc * S, (248, 210, 64, 250)),
+            (x1 - rad * 0.22, y0 - puff_out * S * 0.28, 4.0 * sc * S, (144, 210, 74, 250)),
+            (x1 + puff_out * S * 0.42, y1 - rad * 0.32, 3.1 * sc * S, (248, 210, 64, 245)),
+        )
+        for sx, sy, sr, scol in star_spots:
+            draw_4star(spd, sx, sy, sr + 1.1 * sc * S, smoke_rim + (235,))
+            draw_4star(spd, sx, sy, sr, scol)
 
-        comp = Image.alpha_composite(shadow, border_img)
-        comp = Image.alpha_composite(comp, grad)
-        comp = Image.alpha_composite(comp, hi_layer)
-        # 先预乘 alpha 再缩回 1x，保证边缘平滑无黑边
+        comp = Image.alpha_composite(shadow, fx_bg)
+        comp = Image.alpha_composite(comp, rim_layer)
+        comp = Image.alpha_composite(comp, cel_sh_layer)
+        comp = Image.alpha_composite(comp, core_layer)
+        comp = Image.alpha_composite(comp, sp_layer)
         final_img = comp.convert("RGBa").resize((cw, ch), Image.LANCZOS).convert("RGBA")
 
-        # 4. 1x 原生分辨率绘制深墨文字（清晰锐利）
+        # 5. 1x 原生分辨率绘制护眼深森墨字
         td = ImageDraw.Draw(final_img)
-        tx_start = sp + pad_l + badge_sz + badge_gap
-        ty_start = sp + (bh - th) // 2
-        ink = (17, 27, 51, 255)
+        tx_start = mx + pad_l + badge_sz + badge_gap
+        ty_start = my_top + (bh - th) // 2
+        ink = (26, 46, 34, 255)
         for i, (ln, lb) in enumerate(zip(lines, line_boxes)):
             lh = lb[3] - lb[1]
             y_off = ty_start + i * ascent_pad + (ascent_pad - lh) // 2 - lb[1]
@@ -2447,8 +2884,21 @@ class App:
         except Exception:
             pass
 
+    def _bubble_target_xy(self, px: int, py: int, ax: int, ay: int) -> tuple:
+        """按当前展示形态的真实身高与头部边界，把气泡贴着桌宠左上角（留一点柔和间距）定位。"""
+        ax_f, ay_f = (0.24, 0.12)
+        if self.pet_anim is not None and hasattr(self.pet_anim, "bubble_anchor_frac"):
+            try:
+                ax_f, ay_f = self.pet_anim.bubble_anchor_frac()
+            except Exception:
+                pass
+        gap_x = max(3, int(round(self.pet_size * 0.02)))
+        bx = px + int(round(self.pet_size * ax_f)) - ax - gap_x
+        by = py + int(round(self.pet_size * ay_f)) - ay
+        return bx, by
+
     def _show_balance_bubble(self, text: str, stay_ms: int = 3000, kind: str = "balance") -> None:
-        """鲸鱼娘精致对话气泡：逐像素抗锯齿分层窗口，支持余额展示与发呆冒泡。"""
+        """罗小黑精致对话气泡：逐像素抗锯齿分层窗口，支持余额展示与发呆/工作冒泡。"""
         self._hide_balance_bubble()
         if self.pet is None:
             return
@@ -2460,11 +2910,10 @@ class App:
             win.attributes("-topmost", False)
 
             px, py, _, _ = self._pet_rect()
-            bx = px + int(self.pet_size * 0.22) - ax
-            by = py + int(self.pet_size * 0.08) - ay
-            sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
-            bx = max(4, min(bx, sw - cw - 4))
-            by = max(4, min(by, sh - ch - 4))
+            bx, by = self._bubble_target_xy(px, py, ax, ay)
+            ml, mt, mr, mb = self._monitor_for_point(px + self.pet_size // 2, py + self.pet_size // 2)
+            bx = max(ml + 4, min(bx, mr - cw - 4))
+            by = max(mt + 4, min(by, mb - ch - 4))
             win.geometry(f"{cw}x{ch}+{bx}+{by}")
             win.update_idletasks()
 
@@ -2499,6 +2948,12 @@ class App:
             self._bubble_kind = kind
             self._bubble_hwnd = hwnd
             self._bubble_dib = ((cw, ch), hbmp, mdc, bits)
+            if self.pet_anim is not None:
+                self.pet_anim.has_speech_bubble = True
+                try:
+                    self._bubble_vis_state = self.pet_anim.active_visual_state()
+                except Exception:
+                    self._bubble_vis_state = None
 
             win.bind("<Button-1>", lambda e: self._hide_balance_bubble())
             self._push_bubble_alpha(0)
@@ -2525,10 +2980,18 @@ class App:
         self._fade_balance_bubble()
 
     def _fade_balance_bubble(self) -> None:
-        """按真实时间约 60fps 柔和淡入 / 淡出。"""
+        """按真实时间约 60fps 柔和淡入 / 淡出，并在桌宠切换形态时实时贴合最新左上角高度。"""
         win = self.balance_bubble
         if win is None:
             return
+        if self.pet_anim is not None:
+            try:
+                cur_vis = self.pet_anim.active_visual_state()
+                if cur_vis != getattr(self, "_bubble_vis_state", None):
+                    self._bubble_vis_state = cur_vis
+                    self._move_balance_bubble()
+            except Exception:
+                pass
         start = self._fade_start if self._fade_start is not None else time.monotonic()
         elapsed = time.monotonic() - start
         if self._fade_mode == "in":
@@ -2563,11 +3026,10 @@ class App:
             if px is None or py is None:
                 px, py, _, _ = self._pet_rect()
             ax, ay = self._bubble_anchor
-            bx = px + int(self.pet_size * 0.22) - ax
-            by = py + int(self.pet_size * 0.08) - ay
-            sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
-            bx = max(4, min(bx, sw - cw - 4))
-            by = max(4, min(by, sh - ch - 4))
+            bx, by = self._bubble_target_xy(px, py, ax, ay)
+            ml, mt, mr, mb = self._monitor_for_point(px + self.pet_size // 2, py + self.pet_size // 2)
+            bx = max(ml + 4, min(bx, mr - cw - 4))
+            by = max(mt + 4, min(by, mb - ch - 4))
             win.geometry(f"+{bx}+{by}")
         except Exception:
             pass
@@ -2582,6 +3044,8 @@ class App:
             self._bubble_after = None
         self._free_bubble_dib()
         self._bubble_hwnd = 0
+        if self.pet_anim is not None:
+            self.pet_anim.has_speech_bubble = False
         if self.balance_bubble is not None:
             try:
                 self.balance_bubble.destroy()
@@ -2605,23 +3069,30 @@ class App:
             except Exception:
                 pass
         self.pet = None
+        self._pet_hwnd = 0
         self.pet_photo = None
         self.pet_drag = None
 
     def _restore_from_pet(self) -> None:
         """点击桌宠或托盘恢复：先完成绘制再显示，避免首帧闪黑。"""
         try:
-            if self.root.state() == "withdrawn":
-                self.root.update_idletasks()
+            self.root.update_idletasks()
+            try:
+                if self.root.state() == "iconic":
+                    self.root.state("normal")
+            except Exception:
+                pass
             self.root.deiconify()
-            self.root.update()
+            self.root.update_idletasks()
             self.root.lift()
             self.root.focus_force()
+            self._sync_root_rect()
+            self._restore_listen_if_needed()
         except Exception:
             log("恢复主窗口失败\n" + traceback.format_exc())
 
     def _on_restore(self, event=None) -> None:
-        """主窗口从最小化恢复：立刻同步刷新界面，桌宠按设置保持显示。"""
+        """主窗口从最小化恢复：立刻同步刷新界面、窗口矩形与监听状态。"""
         if event is not None and event.widget is not self.root:
             return
         if self.root.state() == "iconic":
@@ -2630,12 +3101,14 @@ class App:
             self.root.update_idletasks()
         except Exception:
             pass
+        self._sync_root_rect()
         self.pet_exited = False
         if self.cfg.get("pet_enabled"):
-            self.root.after(200, self._show_pet)
+            self.root.after(15, self._show_pet)
         else:
             self._hide_pet()
         self._sync_pet_base()
+        self._restore_listen_if_needed()
 
     def _exit_pet(self) -> None:
         """右键菜单「退出」：本次会话先隐藏桌宠，主窗口恢复时再出现。"""
@@ -2649,20 +3122,60 @@ class App:
         save_config(self.cfg)
 
     # ------------------------------------------------------------ 选词检测
-    def _point_inside(self, x, y) -> bool:
-        l, t, r, b = self.win_rect
-        if r - l <= 0 or b - t <= 0:
-            return False
-        return l - 2 <= x <= r + 2 and t - 2 <= y <= b + 2
-
-    def _update_win_rect(self) -> None:
+    def _ensure_mouse_listener(self, refresh: bool = False) -> None:
+        """确保全局鼠标钩子存活；必要时重建，防止被系统超时摘除或挂起后划词失效。"""
+        cur = getattr(self, "mouse_listener", None)
+        if not refresh and cur is not None and cur.is_alive():
+            return
+        if cur is not None:
+            try:
+                cur.stop()
+            except Exception:
+                pass
         try:
-            hwnd = self._hwnd()
+            nl = mouse.Listener(on_click=self._on_click)
+            nl.daemon = True
+            nl.start()
+            self.mouse_listener = nl
+            self._last_hook_check = time.monotonic()
+        except Exception:
+            log("启动全局鼠标监听失败\n" + traceback.format_exc())
+
+    @staticmethod
+    def _hwnd_rect(hwnd: int):
+        if not hwnd:
+            return None
+        try:
             rect = wintypes.RECT()
-            if hwnd and ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(rect)):
-                self.win_rect = (rect.left, rect.top, rect.right, rect.bottom)
+            if ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(rect)):
+                return (rect.left, rect.top, rect.right, rect.bottom)
         except Exception:
             pass
+        return None
+
+    def _sync_root_rect(self) -> None:
+        if not self._root_hwnd:
+            self._root_hwnd = self._hwnd(self.root)
+        r = self._hwnd_rect(self._root_hwnd)
+        if r is not None:
+            self.win_rect = r
+
+    def _point_inside(self, x, y) -> bool:
+        # 直接通过缓存 HWND 查询实时矩形（纯 Win32 调用，线程安全、无 400ms 滞后）
+        r_rect = self._hwnd_rect(self._root_hwnd) or self.win_rect
+        l, t, r, b = r_rect
+        if r - l > 0 and b - t > 0 and l - 2 <= x <= r + 2 and t - 2 <= y <= b + 2:
+            return True
+        if self.pet is not None and self._pet_hwnd:
+            p_rect = self._hwnd_rect(self._pet_hwnd)
+            if p_rect is not None:
+                pl, pt, pr, pb = p_rect
+                if pr - pl > 0 and pb - pt > 0 and pl <= x <= pr and pt <= y <= pb:
+                    return True
+        return False
+
+    def _update_win_rect(self) -> None:
+        self._sync_root_rect()
         try:
             self.root.after(400, self._update_win_rect)
         except Exception:
@@ -2691,7 +3204,9 @@ class App:
                 return
             if not (moved >= 5 or is_double):
                 return
-            threading.Thread(target=self._capture, daemon=True).start()
+            self._capture_seq += 1
+            cap_seq = self._capture_seq
+            threading.Thread(target=self._capture, args=(cap_seq,), daemon=True).start()
         except Exception:
             log("鼠标回调异常\n" + traceback.format_exc())
 
@@ -2700,8 +3215,11 @@ class App:
             fg = ctypes.windll.user32.GetForegroundWindow()
             if not fg:
                 return False
-            own = self._hwnd()
-            return bool(own) and ctypes.windll.user32.GetAncestor(fg, 2) == own
+            own = self._root_hwnd
+            if not own:
+                return False
+            top = ctypes.windll.user32.GetAncestor(fg, 2)
+            return top == own or (bool(self._pet_hwnd) and top == self._pet_hwnd)
         except Exception:
             return False
 
@@ -2786,8 +3304,8 @@ class App:
         return "break"
 
     def _on_inner_select(self, event) -> None:
-        """在答案区划词时，直接对选中的文字继续提问。"""
-        if not self.listening:
+        """在答案区划词时，直接对选中的文字继续提问（若设置中勾选了禁止应用内检测则跳过）。"""
+        if not self.listening or self.cfg.get("block_inner_select"):
             return
         try:
             text = event.widget.get("sel.first", "sel.last")
@@ -2807,31 +3325,48 @@ class App:
         self.msg_q.put(("selection", gen, text))
         threading.Thread(target=self._ask, args=(text, gen), daemon=True).start()
 
-    def _capture(self) -> None:
+    def _capture(self, cap_seq: int = 0) -> None:
         try:
-            time.sleep(0.1)  # 等选区稳定
+            time.sleep(0.08)  # 等选区稳定
+            if not self.listening or (cap_seq and cap_seq != self._capture_seq):
+                return
             if self._foreground_is_self():
                 return
             if ctrl_or_alt_down():
                 return  # 用户正按着 Ctrl/Alt（多半要复制），不抢占剪贴板
-            old = clip_get()
-            seq0 = clipboard_seq()
-            kc = keyboard.Controller()
-            kc.press(keyboard.Key.ctrl)
-            try:
-                kc.press("c")
-                kc.release("c")
-            finally:
-                kc.release(keyboard.Key.ctrl)
-            time.sleep(0.16)
-            text = clip_get()
-            seq1 = clipboard_seq()
-            if text == old or (seq0 and seq1 == seq0):
-                return  # Ctrl+C 没生效：不是文字选区（比如拖动了滚动条）
-            # 抓取期间若用户又复制了新内容（序号变化）或正按着 Ctrl，就保留用户剪贴板，
-            # 避免把用户刚复制的文字覆盖回旧内容。
-            if not (seq1 and clipboard_seq() != seq1) and not ctrl_or_alt_down():
-                clip_set(old)  # 还原用户原剪贴板
+            with self._capture_lock:
+                if not self.listening or (cap_seq and cap_seq != self._capture_seq):
+                    return
+                if self._foreground_is_self() or ctrl_or_alt_down():
+                    return
+                old = clip_get()
+                seq0 = clipboard_seq()
+                kc = keyboard.Controller()
+                kc.press(keyboard.Key.ctrl)
+                try:
+                    kc.press("c")
+                    kc.release("c")
+                finally:
+                    kc.release(keyboard.Key.ctrl)
+                seq1 = seq0
+                if seq0:
+                    deadline = time.monotonic() + 0.28
+                    while time.monotonic() < deadline:
+                        time.sleep(0.02)
+                        seq1 = clipboard_seq()
+                        if seq1 != seq0:
+                            break
+                    if seq1 == seq0:
+                        return  # Ctrl+C 没生效：不是文字选区（比如拖动了滚动条）
+                else:
+                    time.sleep(0.16)
+                text = clip_get()
+                if text == old:
+                    return
+                # 抓取期间若用户又复制了新内容（序号变化）或正按着 Ctrl，就保留用户剪贴板，
+                # 避免把用户刚复制的文字覆盖回旧内容。
+                if not (seq1 and clipboard_seq() != seq1) and not ctrl_or_alt_down():
+                    clip_set(old)  # 还原用户原剪贴板
             text = text.replace("\r\n", "\n").replace("\r", "\n")
             text = re.sub(r"[ \t]+", " ", text)
             text = re.sub(r"\n{3,}", "\n\n", text).strip()
@@ -3098,6 +3633,12 @@ class App:
             pass
         except Exception:
             log("界面刷新异常\n" + traceback.format_exc())
+        if self.listening:
+            now_m = time.monotonic()
+            if now_m - self._last_hook_check >= 2.0:
+                self._last_hook_check = now_m
+                self._ensure_mouse_listener(refresh=False)
+        self._tick_martial_bubble()
         try:
             self.root.after(40, self._pump)
         except Exception:
@@ -3112,18 +3653,25 @@ class App:
         self.txt_ans.configure(state="normal")
         self.txt_ans.delete("1.0", "end")
         self.txt_ans.configure(state="disabled")
+        self.txt_ans.yview_moveto(0.0)
         self.lbl_meta.config(text=f"识别 {len(text)} 字 · 生成中…")
         self.status.config(text="已识别选中文字，正在请求解答…")
+        # 切换桌宠进入认真工作状态（保持正面端正举放大镜细看，不突兀侧身；若处于受惊小猫态则演 1 秒兽→人变身）
+        if self.pet_anim is not None:
+            self.pet_anim.set_working(True, style="observe")
+            self._show_pet_talk(random.choice(self.QA_START_CORPUS), stay_ms=2300, cooldown=8.0)
 
     def _append_answer(self, piece: str) -> None:
         self.answer_text += piece
         self.txt_ans.configure(state="normal")
         self.txt_ans.insert("end", piece)
         self.txt_ans.configure(state="disabled")
-        self.txt_ans.see("end")
+        # 生成过程中不自动滚动到底部，始终保持用户当前视角（默认从顶部开始阅读）
 
     def _render_answer(self, full: str) -> None:
         if not full.strip():
+            if self.pet_anim is not None:
+                self.pet_anim.set_working(False)
             return
         self.answer_text = full
         self.txt_ans.configure(state="normal")
@@ -3131,9 +3679,15 @@ class App:
         for line in full.split("\n"):
             self._insert_md_line(line)
         self.txt_ans.configure(state="disabled")
-        self.txt_ans.see("end")
+        # 生成结束后锁定回到最顶部，方便从头开始阅读
+        self.txt_ans.see("1.0")
+        self.txt_ans.yview_moveto(0.0)
         self._add_history(self.current_question, full)
         self.status.config(text="解答完成 · 可复制或继续选词")
+        if self.pet_anim is not None:
+            self.pet_anim.set_working(False)
+            self.pet_anim.trigger_happy(1.15)
+            self._show_pet_talk(random.choice(self.QA_DONE_CORPUS), stay_ms=2500, cooldown=5.0)
 
     # ------------------------------------------------------------ 历史问答
     def _load_history(self) -> list:
@@ -3202,7 +3756,7 @@ class App:
 
         win.protocol("WM_DELETE_WINDOW", on_close)
 
-        # 顶栏：与主窗口、设置窗口同款珍珠雾蓝 + 香槟金竖条，下方柔化过渡
+        # 顶栏：与主窗口、设置窗口同款森雾竹青 + 鎏金竖条，下方柔化过渡
         head = tk.Frame(win, bg=HEADER_L, height=44)
         head.pack(fill="x")
         head.pack_propagate(False)
@@ -3246,7 +3800,7 @@ class App:
             inner,
             orient="vertical",
             command=txt.yview,
-            style="Ocean.Vertical.TScrollbar",
+            style="Xiaohei.Vertical.TScrollbar",
         )
         txt.configure(yscrollcommand=sb.set)
         sb.pack(side="right", fill="y", padx=(2, 5), pady=6)
@@ -3279,13 +3833,19 @@ class App:
         txt.configure(state="disabled")
         txt.see("1.0")
 
-        foot = tk.Frame(win, bg=BG)
-        foot.pack(fill="x", padx=16, pady=(6, 12))
+        foot = tk.Frame(win, bg=FOOT_BG)
+        foot.pack(fill="x", side="bottom")
+        hffade = tk.Canvas(foot, height=8, bg=BG, bd=0, highlightthickness=0)
+        hffade.pack(fill="x")
+        self._vfade(hffade, BG, FOOT_BG)
+        hfbar = tk.Frame(foot, bg=FOOT_BG)
+        hfbar.pack(fill="x", padx=16, pady=(6, 10))
+        tk.Label(hfbar, text="●", fg=SKY, bg=FOOT_BG, font=(FONT, 8)).pack(side="left", padx=(0, 6))
         tip = tk.Label(
-            foot,
-            text=f"共 {len(self.history)} 条记录 · 导出为 Markdown",
-            fg=SUB,
-            bg=BG,
+            hfbar,
+            text=f"共 {len(self.history)} 条记录 · 支持导出为 Markdown / Word / TXT",
+            fg=TEXT_SOFT,
+            bg=FOOT_BG,
             font=(FONT, 8),
             anchor="w",
         )
@@ -3293,13 +3853,13 @@ class App:
         btn_export.configure(command=lambda: self.export_history(win, tip))
 
         win.update_idletasks()
-        sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
-        w = min(620, sw - 80)
-        h = min(max(win.winfo_reqheight(), 500), sh - 100)
-        x = self.root.winfo_rootx() + (self.root.winfo_width() - w) // 2
-        y = self.root.winfo_rooty() + (self.root.winfo_height() - h) // 2
-        x = max(20, min(x, sw - w - 20))
-        y = max(20, min(y, sh - h - 60))
+        px, py = self.root.winfo_rootx(), self.root.winfo_rooty()
+        pw, ph = self.root.winfo_width(), self.root.winfo_height()
+        ml, mt, mr, mb = self._monitor_for_point(px + pw // 2, py + ph // 2)
+        w = min(640, mr - ml - 80)
+        h = min(max(win.winfo_reqheight(), 520), mb - mt - 100)
+        x = max(ml + 20, min(px + (pw - w) // 2, mr - w - 20))
+        y = max(mt + 20, min(py + (ph - h) // 2, mb - h - 60))
         win.geometry(f"{w}x{h}+{x}+{y}")
         win.update()  # 先把内容绘制完成再显示，避免首帧深色底一闪
         win.deiconify()
@@ -3469,8 +4029,13 @@ class App:
         self.txt_ans.delete("1.0", "end")
         self.txt_ans.insert("1.0", msg)
         self.txt_ans.configure(state="disabled")
+        self.txt_ans.see("1.0")
+        self.txt_ans.yview_moveto(0.0)
         self.lbl_meta.config(text="出错")
         self.status.config(text="请求失败，详见窗口内提示")
+        if self.pet_anim is not None:
+            self.pet_anim.set_working(False)
+            self.pet_anim.trigger("startle", hold=2.0)
 
     def copy_answer(self) -> None:
         if self.answer_text.strip():
@@ -3495,25 +4060,34 @@ class App:
         win.resizable(False, False)
         self._apply_icon(win)
 
-        # 设置窗口顶栏：与主窗口同款珍珠雾蓝 + 香槟金竖条，下方柔化过渡
-        shead = tk.Frame(win, bg=HEADER_L, height=44)
+        # 设置窗口顶栏：与主窗口同款森雾竹青 + 鎏金竖条，下方柔化过渡
+        shead = tk.Frame(win, bg=HEADER_L, height=40)
         shead.pack(fill="x")
         shead.pack_propagate(False)
         sbar = tk.Frame(shead, bg=GOLD_STAR, width=3, height=14)
         sbar.pack(side="left", padx=(16, 8))
         tk.Label(shead, text="设置", fg=HEADER_FG, bg=HEADER_L, font=(FONT, 11, "bold")).pack(side="left")
-        sfade = tk.Canvas(win, height=28, bg=HEADER_L, bd=0, highlightthickness=0)
+        sfade = tk.Canvas(win, height=16, bg=HEADER_L, bd=0, highlightthickness=0)
         sfade.pack(fill="x")
         self._vfade(sfade, HEADER_L, BG, wave=True)
         win.after(150, lambda: self._titlebar(win))
 
+        s_body = tk.Frame(win, bg=BG)
+        s_body.pack(fill="both", expand=True, padx=14, pady=(0, 6))
+
+        # 卡片 1：模型接口与提示词设置
+        api_hd = tk.Frame(s_body, bg=BG)
+        api_hd.pack(fill="x")
+        self._section_label(api_hd, "模型与接口设置", bar_color=SKY)
+        c_api, _ = self._card(s_body, BG, pad=9, radius=11, fill_color=CARD, fill="x", pady=(3, 8))
+
         def field(label, value, show=None):
-            tk.Label(win, text=label, fg=SUB, bg=BG, font=(FONT, 9)).pack(
-                anchor="w", padx=16, pady=(10, 2)
+            tk.Label(c_api, text=label, fg=TEXT_SOFT, bg=CARD, font=(FONT, 9)).pack(
+                anchor="w", padx=2, pady=(5, 2)
             )
             e = tk.Entry(
-                win,
-                bg=CARD,
+                c_api,
+                bg=GLASS,
                 fg=FG,
                 insertbackground=FG,
                 relief="flat",
@@ -3524,22 +4098,23 @@ class App:
                 font=(FONT, 9),
                 show=show,
             )
-            e.pack(fill="x", padx=16, ipady=5)
+            e.pack(fill="x", padx=2, ipady=4)
             e.insert(0, value or "")
             return e
 
-        tk.Label(win, text="服务商（选择后自动填入地址与模型）", fg=SUB, bg=BG, font=(FONT, 9)).pack(
-            anchor="w", padx=16, pady=(10, 2)
+        tk.Label(c_api, text="服务商（选择后自动填入地址与模型）", fg=TEXT_SOFT, bg=CARD, font=(FONT, 9)).pack(
+            anchor="w", padx=2, pady=(2, 3)
         )
         v_prov = tk.StringVar(value=provider_of(self.cfg.get("base_url", "")))
         combo_prov = ttk.Combobox(
-            win,
+            c_api,
             textvariable=v_prov,
             values=list(PROVIDERS) + ["自定义"],
             state="readonly",
             font=(FONT, 9),
+            style="Xiaohei.TCombobox",
         )
-        combo_prov.pack(anchor="w", padx=16)
+        combo_prov.pack(anchor="w", padx=2)
 
         e_url = field("接口地址（OpenAI 兼容，通常以 /v1 结尾）", self.cfg.get("base_url", ""))
         e_model = field("模型名", self.cfg.get("model", ""))
@@ -3556,14 +4131,14 @@ class App:
 
         combo_prov.bind("<<ComboboxSelected>>", on_provider)
 
-        tk.Label(win, text="提示词（决定回答风格）", fg=SUB, bg=BG, font=(FONT, 9)).pack(
-            anchor="w", padx=16, pady=(10, 2)
+        tk.Label(c_api, text="提示词（决定回答风格）", fg=TEXT_SOFT, bg=CARD, font=(FONT, 9)).pack(
+            anchor="w", padx=2, pady=(5, 2)
         )
         t_prompt = tk.Text(
-            win,
-            height=5,
+            c_api,
+            height=3,
             width=1,  # 宽度交给窗口自适应，避免把设置窗口撑得过宽
-            bg=CARD,
+            bg=GLASS,
             fg=FG,
             insertbackground=FG,
             relief="flat",
@@ -3574,18 +4149,24 @@ class App:
             font=(FONT, 9),
             wrap="word",
             padx=8,
-            pady=6,
+            pady=5,
         )
-        t_prompt.pack(fill="x", padx=16)
+        t_prompt.pack(fill="x", padx=2, pady=(0, 2))
         t_prompt.insert("1.0", self.cfg.get("system_prompt", ""))
 
-        row = tk.Frame(win, bg=BG)
-        row.pack(fill="x", padx=16, pady=(10, 0))
-        tk.Label(row, text="单次最多发送字数", fg=SUB, bg=BG, font=(FONT, 9)).pack(side="left")
+        # 卡片 2：文档上下文与桌宠偏好
+        pref_hd = tk.Frame(s_body, bg=BG)
+        pref_hd.pack(fill="x")
+        self._section_label(pref_hd, "阅读与桌宠偏好", bar_color=GOLD)
+        c_pref, _ = self._card(s_body, BG, pad=9, radius=11, fill_color=CARD, fill="x", pady=(3, 4))
+
+        row = tk.Frame(c_pref, bg=CARD)
+        row.pack(fill="x", padx=2, pady=(2, 0))
+        tk.Label(row, text="单次最多发送字数", fg=TEXT_SOFT, bg=CARD, font=(FONT, 9)).pack(side="left")
         e_max = tk.Entry(
             row,
-            width=8,
-            bg=CARD,
+            width=9,
+            bg=GLASS,
             fg=FG,
             insertbackground=FG,
             relief="flat",
@@ -3598,19 +4179,19 @@ class App:
         e_max.pack(side="right", ipady=4)
         e_max.insert(0, str(self.cfg.get("max_chars", 2000)))
 
-        row2 = tk.Frame(win, bg=BG)
-        row2.pack(fill="x", padx=16, pady=(8, 0))
+        row2 = tk.Frame(c_pref, bg=CARD)
+        row2.pack(fill="x", padx=2, pady=(7, 0))
         tk.Label(
             row2,
             text="每次附带的文档参考字数（0 = 不引用文档）",
-            fg=SUB,
-            bg=BG,
+            fg=TEXT_SOFT,
+            bg=CARD,
             font=(FONT, 9),
         ).pack(side="left")
         e_doc = tk.Entry(
             row2,
-            width=8,
-            bg=CARD,
+            width=9,
+            bg=GLASS,
             fg=FG,
             insertbackground=FG,
             relief="flat",
@@ -3625,59 +4206,86 @@ class App:
 
         v_web = tk.BooleanVar(value=bool(self.cfg.get("web_search")))
         tk.Checkbutton(
-            win,
+            c_pref,
             text="联网搜索（实时信息，DeepSeek 官方接口，额外消耗 token）",
             variable=v_web,
-            bg=BG,
-            fg=SUB,
-            activebackground=BG,
+            bg=CARD,
+            fg=TEXT_SOFT,
+            activebackground=CARD,
             activeforeground=FG,
-            selectcolor=CARD,
+            selectcolor=GLASS,
             font=(FONT, 9),
             bd=0,
             highlightthickness=0,
             wraplength=420,
             justify="left",
-        ).pack(anchor="w", padx=14, pady=(8, 0))
+        ).pack(anchor="w", padx=0, pady=(7, 0))
 
         v_pet = tk.BooleanVar(value=bool(self.cfg.get("pet_enabled")))
         tk.Checkbutton(
-            win,
-            text="开启桌宠（桌面悬浮）",
+            c_pref,
+            text="开启罗小黑桌宠（支持外接副屏自由拖拽、右键互动）",
             variable=v_pet,
-            bg=BG,
-            fg=SUB,
-            activebackground=BG,
+            bg=CARD,
+            fg=TEXT_SOFT,
+            activebackground=CARD,
             activeforeground=FG,
-            selectcolor=CARD,
+            selectcolor=GLASS,
             font=(FONT, 9),
             bd=0,
             highlightthickness=0,
-        ).pack(anchor="w", padx=14, pady=(6, 0))
+        ).pack(anchor="w", padx=0, pady=(4, 0))
 
-        tip = (
-            "选择上方服务商会自动填入接口地址与默认模型，也可以手动填写任意 OpenAI 兼容地址。\n"
-            "联网搜索仅 DeepSeek 官方接口支持，其他服务商会自动忽略。\n"
-            "文档参考字数上限默认 100000；谨慎调高，会极大增加 token 消耗，日常建议 10000 以内。"
+        v_block_inner = tk.BooleanVar(value=bool(self.cfg.get("block_inner_select")))
+        tk.Checkbutton(
+            c_pref,
+            text="不允许应用界面内的文字被检测（方便自由选中复制回答）",
+            variable=v_block_inner,
+            bg=CARD,
+            fg=TEXT_SOFT,
+            activebackground=CARD,
+            activeforeground=FG,
+            selectcolor=GLASS,
+            font=(FONT, 9),
+            bd=0,
+            highlightthickness=0,
+        ).pack(anchor="w", padx=0, pady=(4, 0))
+
+        # 提示栏：浅色柔和圆角提示卡 + 分条宽松行距，告别文字挤成一团
+        c_tip, _ = self._card(s_body, BG, pad=9, radius=10, fill_color=GLASS, fill="x", pady=(8, 4))
+        tip_hd = tk.Frame(c_tip, bg=GLASS)
+        tip_hd.pack(fill="x", padx=4, pady=(0, 3))
+        tk.Label(tip_hd, text="◈ 使用小贴士", fg=SKY, bg=GLASS, font=(FONT, 8, "bold")).pack(side="left")
+        tip_items = (
+            "• 选择服务商可自动填入地址与模型；手动添加 DeepSeek 时，模型名请填入 deepseek-flash",
+            "• 「联网搜索」目前仅适配 DeepSeek 官方接口",
+            "• 文档参考字数日常建议设为 10000–30000，兼顾回答深度与 token 消耗",
         )
-        tk.Label(
-            win, text=tip, fg=SUB, bg=BG, font=(FONT, 8), justify="left", wraplength=440
-        ).pack(anchor="w", padx=16, pady=(10, 0))
+        for line_txt in tip_items:
+            tk.Label(
+                c_tip, text=line_txt, fg=SUB, bg=GLASS, font=(FONT, 8),
+                justify="left", anchor="w", wraplength=476,
+            ).pack(fill="x", padx=6, pady=2)
 
-        btns = tk.Frame(win, bg=BG)
-        btns.pack(fill="x", padx=16, pady=14)
+        s_foot = tk.Frame(win, bg=FOOT_BG)
+        s_foot.pack(fill="x", side="bottom")
+        s_ffade = tk.Canvas(s_foot, height=8, bg=BG, bd=0, highlightthickness=0)
+        s_ffade.pack(fill="x")
+        self._vfade(s_ffade, BG, FOOT_BG)
+        btns = tk.Frame(s_foot, bg=FOOT_BG)
+        btns.pack(fill="x", padx=16, pady=(6, 11))
         self._mkbtn(btns, "保存", lambda: on_save(), primary=True).pack(side="right")
         self._mkbtn(btns, "取消", win.destroy).pack(side="right", padx=8)
 
-        # 按内容计算宽高，确保任何 DPI / 字体下勾选框与「保存/取消」都不会被挤掉
+        # 按内容计算宽高，确保在任意显示器与 DPI 下勾选框与「保存/取消」都不会被挤掉
         win.update_idletasks()
-        sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
-        w = max(480, win.winfo_reqwidth() + 4)
-        h = min(win.winfo_reqheight(), sh - 80)
         px, py = self.root.winfo_rootx(), self.root.winfo_rooty()
         pw, ph = self.root.winfo_width(), self.root.winfo_height()
-        x = max(20, min(px + (pw - w) // 2, sw - w - 20))
-        y = max(20, min(py + (ph - h) // 2, sh - h - 60))
+        ml, mt, mr, mb = self._monitor_for_point(px + pw // 2, py + ph // 2)
+        w = max(532, min(win.winfo_reqwidth() + 12, mr - ml - 40))
+        h = min(win.winfo_reqheight() + 4, mb - mt - 60)
+        x = max(ml + 20, min(px + (pw - w) // 2, mr - w - 20))
+        y = max(mt + 20, min(py + (ph - h) // 2, mb - h - 40))
         win.geometry(f"{w}x{h}+{x}+{y}")
         win.update()  # 先把内容绘制完成再显示，避免首帧深色底一闪
         win.deiconify()
@@ -3699,6 +4307,7 @@ class App:
                 self.cfg["doc_context_chars"] = DOC_BUDGET
             self.cfg["web_search"] = bool(v_web.get())
             self.cfg["pet_enabled"] = bool(v_pet.get())
+            self.cfg["block_inner_select"] = bool(v_block_inner.get())
             self.pet_exited = False
             if self.cfg["pet_enabled"]:
                 self.root.after(120, self._show_pet)
@@ -3726,6 +4335,7 @@ class App:
         try:
             if self.listening:
                 self.toggle_listen()
+                self._resume_listen_on_restore = True
             self.status.config(text="已隐藏到托盘 · 点托盘图标恢复")
             self.root.withdraw()
             if self.cfg.get("pet_enabled") and not self.pet_exited:
@@ -3744,7 +4354,7 @@ class App:
             return False
         try:
             self.tray = TrayIcon(
-                icon_path=str(resource_path("app.ico")),
+                icon_path=str(self._icon_file()),
                 tip="划词问答",
                 on_show=lambda: self.msg_q.put(("tray", 0, "show")),
                 on_quit=lambda: self.msg_q.put(("tray", 0, "quit")),
@@ -3770,7 +4380,8 @@ class App:
         except Exception:
             pass
         try:
-            self.mouse_listener.stop()
+            if self.mouse_listener:
+                self.mouse_listener.stop()
         except Exception:
             pass
         try:
@@ -3786,6 +4397,10 @@ class App:
             self.root.destroy()
         except Exception:
             pass
+        try:
+            self.root.quit()
+        except Exception:
+            pass
 
     def run(self) -> None:
         self.root.mainloop()
@@ -3793,9 +4408,9 @@ class App:
 
 def main() -> None:
     enable_dpi_awareness()
-    # 独立的应用标识：让任务栏 / Alt+Tab 显示 app.ico，而不是 pythonw 自带的图标
+    # 独立的应用标识：让任务栏 / Alt+Tab 立即刷新显示 Q 版右手放大镜图标，击穿旧版任务栏缓存
     try:
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("SelectAI.HuaCiWenDa")
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("SelectAI.HuaCiWenDa.v111")
     except Exception:
         pass
     try:
