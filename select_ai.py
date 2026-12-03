@@ -2137,6 +2137,8 @@ class App:
                     self.status.config(text="窗口已最小化 · 检测已暂停")
                 if self.cfg.get("pet_enabled") and not self.pet_exited:
                     self._show_pet()
+                    if self.pet_anim is not None:
+                        self.pet_anim.set_active(True)
                 self._sync_pet_base()
         except Exception:
             log("最小化处理失败\n" + traceback.format_exc())
@@ -2501,6 +2503,8 @@ class App:
                 self.pet.attributes("-topmost", False)
                 self.pet.deiconify()
                 self.pet.lower()
+                if self.pet_anim is not None:
+                    self.pet_anim.set_active(self.root.state() in ("iconic", "withdrawn"))
                 return
             except Exception:
                 self.pet = None
@@ -2554,6 +2558,7 @@ class App:
         win.update_idletasks()
         self.pet = win
         self._sync_pet_base()
+        self.pet_anim.set_active(self.root.state() in ("iconic", "withdrawn"))
         self.pet_anim.start()  # 第一帧先画好，再显示窗口
         # 解除与主窗口的 owner 关系，避免主窗口最小化时桌宠被系统一并隐藏
         try:
@@ -2659,7 +2664,7 @@ class App:
             self.pet_anim.set_size(new_size, fast=True)
             self.pet.geometry(f"{w}x{h}+{x - lm}+{y - tm}")
             self.pet.update_idletasks()
-            self.pet_anim._push(self.pet_anim._render(time.monotonic()))
+            self.pet_anim._push(self.pet_anim.render_once())
             self._move_balance_bubble(x, y)
         except Exception:
             log("桌宠缩放失败\n" + traceback.format_exc())
@@ -3201,7 +3206,7 @@ class App:
             smooth = t * t * (3.0 - 2.0 * t)
             self._push_bubble_alpha(int(255 * smooth))
             if t < 1.0:
-                self._bubble_after = self.root.after(16, self._fade_balance_bubble)
+                self._bubble_after = self.root.after(50, self._fade_balance_bubble)
             else:
                 self._bubble_after = self.root.after(
                     max(400, getattr(self, "_bubble_stay_ms", 3000) - 900),
@@ -3213,7 +3218,7 @@ class App:
         smooth = t * t * (3.0 - 2.0 * t)
         self._push_bubble_alpha(int(255 * max(0.0, 1.0 - smooth)))
         if t < 1.0:
-            self._bubble_after = self.root.after(16, self._fade_balance_bubble)
+            self._bubble_after = self.root.after(50, self._fade_balance_bubble)
         else:
             self._bubble_after = None
             self._hide_balance_bubble()
@@ -3305,6 +3310,8 @@ class App:
             pass
         self._sync_root_rect()
         self.pet_exited = False
+        if self.pet_anim is not None:
+            self.pet_anim.set_active(False)
         if self.cfg.get("pet_enabled"):
             self.root.after(15, self._show_pet)
         else:
@@ -4614,6 +4621,11 @@ class App:
 
 def main() -> None:
     enable_dpi_awareness()
+    # 更细的 GIL 切换粒度：让全局鼠标钩子线程及时响应，避免拖拽发黏
+    try:
+        sys.setswitchinterval(0.001)
+    except Exception:
+        pass
     # 独立的应用标识：让任务栏 / Alt+Tab 立即刷新显示 Q 版右手放大镜图标，击穿旧版任务栏缓存
     try:
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("SelectAI.HuaCiWenDa.v112")

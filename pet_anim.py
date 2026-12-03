@@ -13,6 +13,7 @@
 import ctypes
 import math
 import random
+import threading
 import time
 from ctypes import wintypes
 
@@ -362,7 +363,9 @@ class PetAnimator:
         "pat_black": 2.65, "pat_hoodie": 2.65, "pat_snack": 2.65, "pat_robe": 2.65,
         "pat_white": 2.65, "pat_white_tee": 2.65, "pat_white_hoodie": 2.65,
     }
-    FRAME_MS = 16          # ~60fps 丝滑无卡顿
+    FRAME_MS = 33          # 动态场景 ~30fps，鼠标优先
+    IDLE_FRAME_MS = 50     # 静态待机 ~20fps，进一步降低主线程与 GIL 占用
+    LOW_FRAME_MS = 100     # 主窗口在前台时 ~10fps，避免拖慢鼠标与窗口拖动
     MESH_COLS = 10
     MESH_ROWS = 14
     CX = 0.50
@@ -397,6 +400,12 @@ class PetAnimator:
         self.overlay_until = 0.0
         self.has_speech_bubble = False
         self.hovering = False
+        self.active = True
+        self._state_lock = threading.RLock()
+        self._frame_lock = threading.Lock()
+        self._pending = None
+        self._render_thread = None
+        self._render_stop = None
         self._hover_enter_t = 0.0
         self.gaze = (0.0, 0.0)
         self.gaze_vel = (0.0, 0.0)
@@ -495,6 +504,10 @@ class PetAnimator:
         return self._make_small(name, Image.LANCZOS)
 
     def _run_prewarm_slice(self, gen):
+        with self._state_lock:
+            self._run_prewarm_slice_locked(gen)
+
+    def _run_prewarm_slice_locked(self, gen):
         self._prewarm_after = None
         if gen != self._resize_gen:
             return
@@ -519,6 +532,10 @@ class PetAnimator:
                     pass
 
     def set_size(self, size, fast: bool = False):
+        with self._state_lock:
+            self._set_size_locked(size, fast)
+
+    def _set_size_locked(self, size, fast: bool = False):
         """缩放桌宠尺寸：
         - fast=True（滚轮连续缩放）：仅即时缩放当前可见帧（<2ms），停止滚动 220ms 后再后台分片精绘其余帧与特效，丝滑不卡顿；
         - fast=False（首次启动）：立即完成全部贴图高质量预热，特效按需/分片预热。
@@ -1433,9 +1450,8 @@ class PetAnimator:
         if w != img.size[0] or h != img.size[1]:
             return
         _, _, mdc, bits = self._ensure_dib(w, h)
-        pm = img.convert("RGBa")
-        r, g, b, a = pm.split()
-        data = Image.merge("RGBa", (b, g, r, a)).tobytes()
+        # 一次完成预乘 alpha + BGRA 重排，省去 split/merge 两次全图遍历
+        data = img.convert("RGBa").tobytes("raw", "BGRa")
         ctypes.memmove(bits, data, len(data))
         size = wintypes.SIZE(w, h)
         src = wintypes.POINT(0, 0)
@@ -1443,19 +1459,83 @@ class PetAnimator:
         user32.UpdateLayeredWindow(self.hwnd, None, None, ctypes.byref(size), mdc,
                                    ctypes.byref(src), 0, ctypes.byref(blend), ULW_ALPHA)
 
+    def set_active(self, active: bool) -> None:
+        """主窗口最小化、桌宠成为主角时全速；主窗口在前台时降频，避免拖慢系统鼠标。"""
+        self.active = bool(active)
+
+    def _frame_interval(self, now) -> int:
+        # 互动、变身、工作、气泡等动态场景始终 60fps
+        if (
+            self.hovering
+            or self.overlay is not None
+            or self.working
+            or self.prev is not None
+        ):
+            return self.FRAME_MS
+        return self.IDLE_FRAME_MS if self.active else self.LOW_FRAME_MS
+
+    def _start_render_thread(self):
+        if self._render_thread is not None and self._render_thread.is_alive():
+            return
+        self._render_stop = threading.Event()
+        self._render_thread = threading.Thread(target=self._render_loop, daemon=True)
+        self._render_thread.start()
+
+    def _render_loop(self):
+        """后台渲染线程：PIL 合成本身释放 GIL，主线程只负责推送最新帧。"""
+        while True:
+            stop_evt = self._render_stop
+            if stop_evt is None or stop_evt.is_set():
+                return
+            started = time.monotonic()
+            try:
+                with self._state_lock:
+                    self._step(started)
+                    img = self._render(started)
+                with self._frame_lock:
+                    self._pending = img
+            except Exception:
+                self._err += 1
+                if self._err <= 2 and self.log:
+                    try:
+                        self.log()
+                    except Exception:
+                        pass
+                if self._err > 60:
+                    return
+            elapsed = int((time.monotonic() - started) * 1000)
+            interval = self._frame_interval(time.monotonic())
+            stop_evt.wait(max(0.001, (interval - elapsed) / 1000.0))
+
+    def render_once(self):
+        """主线程同步渲染一帧（缩放等需要立即出图的场景）。"""
+        with self._state_lock:
+            now = time.monotonic()
+            self._step(now)
+            return self._render(now)
+
     def start(self):
         if self._after is None:
             self._last_t = time.monotonic()
+            self._start_render_thread()
             self._tick()
 
     def stop(self):
         self._cancel_prewarm()
+        if self._render_stop is not None:
+            self._render_stop.set()
+        if self._render_thread is not None:
+            self._render_thread.join(timeout=1.0)
+            self._render_thread = None
+        self._render_stop = None
         if self._after is not None:
             try:
                 self.win.after_cancel(self._after)
             except Exception:
                 pass
             self._after = None
+        with self._frame_lock:
+            self._pending = None
         self._free_dib()
 
     def destroy(self):
@@ -1469,18 +1549,23 @@ class PetAnimator:
 
     def _tick(self):
         self._after = None
-        started = time.monotonic()
+        with self._frame_lock:
+            img = self._pending
+            self._pending = None
+        if img is not None:
+            try:
+                self._push(img)
+            except Exception:
+                self._err += 1
+                if self._err <= 2 and self.log:
+                    try:
+                        self.log()
+                    except Exception:
+                        pass
+                if self._err > 60:
+                    return
+        interval = self._frame_interval(time.monotonic())
         try:
-            self._step(started)
-            self._push(self._render(started))
+            self._after = self.win.after(max(1, interval), self._tick)
         except Exception:
-            self._err += 1
-            if self._err <= 2 and self.log:
-                try:
-                    self.log()
-                except Exception:
-                    pass
-            if self._err > 60:
-                return
-        elapsed = int((time.monotonic() - started) * 1000)
-        self._after = self.win.after(max(1, self.FRAME_MS - elapsed), self._tick)
+            pass
