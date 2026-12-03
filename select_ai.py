@@ -569,11 +569,6 @@ class App:
         self.root.minsize(380, 400)
         self.root.geometry(self._initial_geometry())
         self.root.attributes("-topmost", bool(self.cfg.get("topmost", True)))
-        try:
-            # 液态玻璃半透明质感：柔和透出桌面壁纸光晕，同时保持文字 100% 锐利可读
-            self.root.attributes("-alpha", 0.91)
-        except Exception:
-            pass
         self.root.protocol("WM_DELETE_WINDOW", self.hide_to_tray)
         self.root.bind("<Unmap>", self._on_minimize)
         self.root.bind("<Map>", self._on_restore)
@@ -4266,10 +4261,6 @@ class App:
         win.transient(self.root)
         win.resizable(False, False)
         self._apply_icon(win)
-        try:
-            win.attributes("-alpha", 0.94)
-        except Exception:
-            pass
 
         # 设置窗口顶栏：与主窗口同款森雾竹青液态玻璃 + 鎏金竖条，下方珠光折射过渡
         shead = tk.Frame(win, bg=HEADER_L, height=40)
