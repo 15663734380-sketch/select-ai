@@ -4437,7 +4437,7 @@ class App:
         v_pet = tk.BooleanVar(value=bool(self.cfg.get("pet_enabled")))
         tk.Checkbutton(
             c_pref,
-            text="开启罗小黑桌宠（支持外接副屏自由拖拽、右键互动）",
+            text="开启罗小黑桌宠（支持外接副屏自由拖拽、右键互动、滚轮缩放）",
             variable=v_pet,
             bg=CARD,
             fg=TEXT_SOFT,
