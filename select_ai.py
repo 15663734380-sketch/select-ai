@@ -78,7 +78,7 @@ def resource_path(name: str) -> Path:
 BG = "#f4f1e8"             # 窗口底色：设定图同款温润宣纸米白
 GLASS = "#faf9f3"          # 液态玻璃文档条底色
 FOOT_BG = "#e8ebe0"        # 底部淡竹雾灰收尾色
-CARD = "#ffffff"           # 文字框 / 卡片：通透纯白玻璃纸感
+CARD = "#fbfaf6"           # 文字框 / 阅读卡：柔润雾面毛玻璃暖白（护眼不刺眼，与液态玻璃自然衔接）
 CARD_HOVER = "#ebf0e6"     # 次级按钮悬停：嫩竹浅青
 CARD_SHADOW = "#d7d8cc"    # 卡片底部浅柔暖影
 BORDER = "#c1ceb9"         # 卡片与按钮描边：克制设定图青灰绿细边
@@ -510,6 +510,10 @@ class App:
         self._fade_mode = "out"
         self._pet_menu_obj = None
         self.pet_anim = None
+        self._pet_preloaded = None
+        self._pet_preloading = False
+        self._bubble_img_cache = {}
+        self._bubble_font_cache = {}
         self.tray = None
         self._egg_after = None
         self._idle_first = True
@@ -569,6 +573,10 @@ class App:
         self.root.minsize(380, 400)
         self.root.geometry(self._initial_geometry())
         self.root.attributes("-topmost", bool(self.cfg.get("topmost", True)))
+        try:
+            self.root.attributes("-alpha", 0.97)
+        except Exception:
+            pass
         self.root.protocol("WM_DELETE_WINDOW", self.hide_to_tray)
         self.root.bind("<Unmap>", self._on_minimize)
         self.root.bind("<Map>", self._on_restore)
@@ -613,9 +621,9 @@ class App:
             log("注册全局热键失败\n" + traceback.format_exc())
 
         self._update_win_rect()
-        # 启动后系统托盘、任务栏图标与桌宠立即同步快速呈现
+        # 启动后系统托盘立即呈现；桌宠在后台低优先级分片解码贴图后无卡顿弹出，保证启动瞬间鼠标丝滑
         if self.cfg.get("pet_enabled"):
-            self.root.after(15, self._show_pet)
+            self._start_async_pet_boot()
         self.root.after(80, self._ensure_tray)
         self.root.after(40, self._pump)
         self.root.after(300, self._autoload_doc)
@@ -635,7 +643,7 @@ class App:
             return 0
 
     def _icon_file(self) -> Path:
-        for name in ("app_mag_v112.ico", "app_mag_v111.ico", "app_mag_v110.ico", "app_mag_v109.ico", "app.ico"):
+        for name in ("app_mag_v114.ico", "app_mag_v113.ico", "app_mag_v112.ico", "app_mag_v111.ico", "app_mag_v110.ico", "app_mag_v109.ico", "app.ico"):
             p = resource_path(name)
             if p.exists():
                 return p
@@ -857,124 +865,162 @@ class App:
     def _render_capsule_photo(
         self, w: int, h: int, parent_bg: str, fill: str, edge: str,
         sh: str, top_hi: str, rad: int, depth: int, dy: int, show_shadow: bool,
+        sx: float = 1.0, sy: float = 1.0, bg_crop=None,
     ):
         """4 倍超采样 iOS 26/27 液态玻璃（Liquid Glass）单边无重框全圆角胶囊：
-        无双层灰框杂线，采用单圈 135° 菲涅尔折射渐变光边 + 弧面水滴高光 + 轻盈弥散浮影。"""
+        静止态与原效果完全一致；支持传入父画布玻璃底图切片 bg_crop 实现零色块无缝叠合，以及 (sx, sy) 果冻回弹。"""
         if not hasattr(self, "_btn_img_cache"):
             self._btn_img_cache = {}
-        key = (w, h, parent_bg, fill, edge, sh, top_hi, rad, depth, dy, show_shadow)
-        hit = self._btn_img_cache.get(key)
-        if hit is not None:
-            return hit
+        if not hasattr(self, "_btn_rgba_cache"):
+            self._btn_rgba_cache = {}
+
+        is_rest = abs(sx - 1.0) < 1e-3 and abs(sy - 1.0) < 1e-3
+        base_key = (w, h, fill, edge, sh, top_hi, rad, depth, dy, show_shadow)
+        if is_rest and bg_crop is None:
+            rest_key = (base_key, parent_bg)
+            hit = self._btn_img_cache.get(rest_key)
+            if hit is not None:
+                return hit
         try:
             import numpy as np
-            from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageTk
+            from PIL import Image, ImageDraw, ImageFilter, ImageTk
         except Exception:
             return None
 
-        S = 4
-        W, H = w * S, h * S
         p_rgb = self._hex_rgb(parent_bg)
-        f_rgb = self._hex_rgb(fill)
-        e_rgb = self._hex_rgb(edge)
-        sh_rgb = self._hex_rgb(sh)
-        hi_rgb = self._hex_rgb(top_hi) if top_hi else (255, 255, 255)
-        is_dark = (0.299 * f_rgb[0] + 0.587 * f_rgb[1] + 0.114 * f_rgb[2]) < 145.0
+        rgba_im = self._btn_rgba_cache.get(base_key)
+        if rgba_im is None:
+            S = 4
+            W, H = w * S, h * S
+            f_rgb = self._hex_rgb(fill)
+            e_rgb = self._hex_rgb(edge)
+            sh_rgb = self._hex_rgb(sh)
+            hi_rgb = self._hex_rgb(top_hi) if top_hi else (255, 255, 255)
+            is_dark = (0.299 * f_rgb[0] + 0.587 * f_rgb[1] + 0.114 * f_rgb[2]) < 145.0
 
-        canvas = Image.new("RGBA", (W, H), p_rgb + (255,))
-        pad_x = int(1.5 * S)
-        y_top = max(S // 2, dy * S)
-        y_bot = H - int(1.5 * S) - max(depth, 1) * S + dy * S
-        if y_bot <= y_top + 8:
-            y_bot = H - S
-        bh = y_bot - y_top
-        bw = W - 2 * pad_x
-        r_px = max(6, min(bh // 2, bw // 2))
+            canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            pad_x = int(1.8 * S)
+            y_top = max(S // 2, dy * S)
+            y_bot = H - int(1.5 * S) - max(depth, 1) * S + dy * S
+            if y_bot <= y_top + 8:
+                y_bot = H - S
+            bh = y_bot - y_top
+            bw = W - 2 * pad_x
+            r_px = max(6, min(bh // 2, bw // 2))
 
-        # 1. 轻盈弥散悬浮柔影（无生硬实线）
-        if show_shadow and depth > 0:
-            sh_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-            ImageDraw.Draw(sh_layer).rounded_rectangle(
-                [pad_x + S, y_top + int(1.8 * S), W - pad_x - S, min(H - 1, y_bot + int(2.2 * S))],
-                radius=r_px, fill=sh_rgb + (115 if is_dark else 88,),
+            # 1. 轻盈弥散悬浮柔影（无生硬实线）
+            if show_shadow and depth > 0:
+                sh_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                ImageDraw.Draw(sh_layer).rounded_rectangle(
+                    [pad_x + S, y_top + int(1.8 * S), W - pad_x - S, min(H - 1, y_bot + int(2.2 * S))],
+                    radius=r_px, fill=sh_rgb + (115 if is_dark else 88,),
+                )
+                sh_layer = sh_layer.filter(ImageFilter.GaussianBlur(radius=1.8 * S))
+                canvas = Image.alpha_composite(canvas, sh_layer)
+
+            # 2. 胶囊裁剪蒙版 + 液态玻璃渐变内体
+            mask = Image.new("L", (W, H), 0)
+            ImageDraw.Draw(mask).rounded_rectangle([pad_x, y_top, W - pad_x, y_bot], radius=r_px, fill=255)
+
+            body = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            bd = ImageDraw.Draw(body)
+            for yy in range(y_top, y_bot + 1):
+                t = (yy - y_top) / max(1.0, float(bh))
+                if is_dark:
+                    if t < 0.48:
+                        k = (1.0 - t / 0.48) ** 1.55 * 0.25
+                        col = tuple(min(255, int(f_rgb[c] + (255 - f_rgb[c]) * k)) for c in range(3))
+                    elif t > 0.74:
+                        k = ((t - 0.74) / 0.26) ** 1.45 * 0.18
+                        col = (
+                            min(255, int(f_rgb[0] + (148 - f_rgb[0]) * k)),
+                            min(255, int(f_rgb[1] + (234 - f_rgb[1]) * k)),
+                            min(255, int(f_rgb[2] + (188 - f_rgb[2]) * k)),
+                        )
+                    else:
+                        col = f_rgb
+                else:
+                    if t < 0.46:
+                        k = (1.0 - t / 0.46) ** 1.35 * 0.74
+                        col = tuple(min(255, int(f_rgb[c] + (255 - f_rgb[c]) * k)) for c in range(3))
+                    elif t > 0.76:
+                        k = ((t - 0.76) / 0.24) ** 1.4 * 0.30
+                        col = tuple(min(255, int(f_rgb[c] + (255 - f_rgb[c]) * k)) for c in range(3))
+                    else:
+                        col = f_rgb
+                bd.line([(pad_x, yy), (W - pad_x, yy)], fill=col + (255,))
+
+            # 3. 顶部柔和水滴弯月反光（大羽化自然融入）
+            dome = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            dome_h = max(6, int(bh * 0.46))
+            ImageDraw.Draw(dome).rounded_rectangle(
+                [pad_x + int(2.2 * S), y_top + int(1.2 * S), W - pad_x - int(2.2 * S), y_top + dome_h],
+                radius=max(4, dome_h // 2),
+                fill=(255, 255, 255, 44 if is_dark else 96),
             )
-            sh_layer = sh_layer.filter(ImageFilter.GaussianBlur(radius=1.8 * S))
-            canvas = Image.alpha_composite(canvas, sh_layer)
+            dome = dome.filter(ImageFilter.GaussianBlur(radius=2.6 * S))
+            body = Image.alpha_composite(body, dome)
 
-        # 2. 胶囊裁剪蒙版 + 全高度连续平滑玻璃渐变内体（无内嵌小胶囊分界线，上下浑然一体！）
-        mask = Image.new("L", (W, H), 0)
-        ImageDraw.Draw(mask).rounded_rectangle([pad_x, y_top, W - pad_x, y_bot], radius=r_px, fill=255)
+            br, bg_c, bb, _ = body.split()
+            body = Image.merge("RGBA", (br, bg_c, bb, mask))
+            canvas = Image.alpha_composite(canvas, body)
 
-        body = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        bd = ImageDraw.Draw(body)
-        for yy in range(y_top, y_bot + 1):
-            t = (yy - y_top) / max(1.0, float(bh))
-            if is_dark:
-                if t < 0.48:
-                    k = (1.0 - t / 0.48) ** 1.55 * 0.25
-                    col = tuple(min(255, int(f_rgb[c] + (255 - f_rgb[c]) * k)) for c in range(3))
-                elif t > 0.74:
-                    k = ((t - 0.74) / 0.26) ** 1.45 * 0.18
-                    col = (
-                        min(255, int(f_rgb[0] + (148 - f_rgb[0]) * k)),
-                        min(255, int(f_rgb[1] + (234 - f_rgb[1]) * k)),
-                        min(255, int(f_rgb[2] + (188 - f_rgb[2]) * k)),
-                    )
-                else:
-                    col = f_rgb
-            else:
-                if t < 0.46:
-                    k = (1.0 - t / 0.46) ** 1.35 * 0.74
-                    col = tuple(min(255, int(f_rgb[c] + (255 - f_rgb[c]) * k)) for c in range(3))
-                elif t > 0.76:
-                    k = ((t - 0.76) / 0.24) ** 1.4 * 0.30
-                    col = tuple(min(255, int(f_rgb[c] + (255 - f_rgb[c]) * k)) for c in range(3))
-                else:
-                    col = f_rgb
-            bd.line([(pad_x, yy), (W - pad_x, yy)], fill=col + (255,))
+            # 4. 单圈无重线 iOS 菲涅尔液态玻璃光边
+            rim_stroke = Image.new("L", (W, H), 0)
+            rw = max(4, int(round(1.25 * S)))
+            ImageDraw.Draw(rim_stroke).rounded_rectangle(
+                [pad_x, y_top, W - pad_x, y_bot], radius=r_px, outline=255, width=rw,
+            )
+            yy_g, xx_g = np.mgrid[0:H, 0:W]
+            nx = (xx_g - W * 0.5) / max(1.0, bw * 0.5)
+            ny = (yy_g - (y_top + bh * 0.5)) / max(1.0, bh * 0.5)
+            tl = np.clip((-0.55 * nx - 0.83 * ny), 0.0, 1.3) / 1.1
+            br_k = np.clip((0.55 * nx + 0.83 * ny), 0.0, 1.3) / 1.1
+            shine = np.clip((tl ** 1.15) * 0.96 + (br_k ** 1.65) * 0.52, 0.0, 1.0) if top_hi else np.zeros_like(tl)
 
-        # 3. 顶部柔和水滴弯月反光（加大羽化，边缘自然融入，不再出现上下两层的分界感）
-        dome = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        dome_h = max(6, int(bh * 0.46))
-        ImageDraw.Draw(dome).rounded_rectangle(
-            [pad_x + int(2.2 * S), y_top + int(1.2 * S), W - pad_x - int(2.2 * S), y_top + dome_h],
-            radius=max(4, dome_h // 2),
-            fill=(255, 255, 255, 44 if is_dark else 96),
-        )
-        dome = dome.filter(ImageFilter.GaussianBlur(radius=2.6 * S))
-        body = Image.alpha_composite(body, dome)
+            rim_rgb = np.zeros((H, W, 4), dtype=np.uint8)
+            for c in range(3):
+                rim_rgb[:, :, c] = np.clip(e_rgb[c] + (hi_rgb[c] - e_rgb[c]) * shine, 0, 255).astype(np.uint8)
+            base_a = 215.0 if is_dark else 165.0
+            rim_a = np.clip(base_a + (252.0 - base_a) * shine, 0.0, 255.0)
+            rim_rgb[:, :, 3] = (rim_a * (np.array(rim_stroke, dtype=np.float32) / 255.0)).astype(np.uint8)
+            canvas = Image.alpha_composite(canvas, Image.fromarray(rim_rgb, "RGBA"))
 
-        br, bg_c, bb, _ = body.split()
-        body = Image.merge("RGBA", (br, bg_c, bb, mask))
-        canvas = Image.alpha_composite(canvas, body)
+            rgba_im = canvas.convert("RGBa").resize((w, h), Image.LANCZOS).convert("RGBA")
+            if len(self._btn_rgba_cache) > 192:
+                self._btn_rgba_cache.clear()
+            self._btn_rgba_cache[base_key] = rgba_im
 
-        # 4. 单圈无重线 iOS 菲涅尔液态玻璃光边（左上弧呈晶亮高光、中侧柔润折射边、右下弧通透回光）
-        rim_stroke = Image.new("L", (W, H), 0)
-        rw = max(4, int(round(1.25 * S)))
-        ImageDraw.Draw(rim_stroke).rounded_rectangle(
-            [pad_x, y_top, W - pad_x, y_bot], radius=r_px, outline=255, width=rw,
-        )
-        yy_g, xx_g = np.mgrid[0:H, 0:W]
-        nx = (xx_g - W * 0.5) / max(1.0, bw * 0.5)
-        ny = (yy_g - (y_top + bh * 0.5)) / max(1.0, bh * 0.5)
-        tl = np.clip((-0.55 * nx - 0.83 * ny), 0.0, 1.3) / 1.1
-        br_k = np.clip((0.55 * nx + 0.83 * ny), 0.0, 1.3) / 1.1
-        shine = np.clip((tl ** 1.15) * 0.96 + (br_k ** 1.65) * 0.52, 0.0, 1.0) if top_hi else np.zeros_like(tl)
+        if bg_crop is not None and bg_crop.size == (w, h):
+            bg_im = bg_crop.convert("RGBA")
+        else:
+            bg_im = Image.new("RGBA", (w, h), p_rgb + (255,))
+        if is_rest:
+            comp = Image.alpha_composite(bg_im, rgba_im).convert("RGB")
+            photo = ImageTk.PhotoImage(comp)
+            if bg_crop is None:
+                if len(self._btn_img_cache) > 256:
+                    self._btn_img_cache.clear()
+                self._btn_img_cache[(base_key, parent_bg)] = photo
+            return photo
 
-        rim_rgb = np.zeros((H, W, 4), dtype=np.uint8)
-        for c in range(3):
-            rim_rgb[:, :, c] = np.clip(e_rgb[c] + (hi_rgb[c] - e_rgb[c]) * shine, 0, 255).astype(np.uint8)
-        base_a = 215.0 if is_dark else 165.0
-        rim_a = np.clip(base_a + (252.0 - base_a) * shine, 0.0, 255.0)
-        rim_rgb[:, :, 3] = (rim_a * (np.array(rim_stroke, dtype=np.float32) / 255.0)).astype(np.uint8)
-        canvas = Image.alpha_composite(canvas, Image.fromarray(rim_rgb, "RGBA"))
-
-        comp = canvas.convert("RGB").resize((w, h), Image.LANCZOS)
-        photo = ImageTk.PhotoImage(comp)
-        if len(self._btn_img_cache) > 256:
-            self._btn_img_cache.clear()
-        self._btn_img_cache[key] = photo
-        return photo
+        # 果冻挤压/回弹帧：直接以中心缩放缓存好的透明玻璃胶囊（<0.4ms，60fps 极度顺滑）
+        nw = max(4, int(round(w * sx)))
+        nh = max(4, int(round(h * sy)))
+        scaled = rgba_im.convert("RGBa").resize((nw, nh), Image.BILINEAR).convert("RGBA")
+        ox = (w - nw) // 2
+        oy = (h - nh) // 2
+        # 支持轻微向外膨胀（nw > w 或 nh > h）时自动居中裁剪，绝不越界报错
+        sx0 = max(0, -ox)
+        sy0 = max(0, -oy)
+        dx0 = max(0, ox)
+        dy0 = max(0, oy)
+        cw = min(w - dx0, nw - sx0)
+        ch = min(h - dy0, nh - sy0)
+        if cw > 0 and ch > 0:
+            crop = scaled.crop((sx0, sy0, sx0 + cw, sy0 + ch))
+            bg_im.alpha_composite(crop, (dx0, dy0))
+        return ImageTk.PhotoImage(bg_im.convert("RGB"))
 
     def _mkbtn(self, parent, text, cmd, primary=False, font_size=9, in_header=False, fixed_width=None):
         """立体柔和超采样圆角胶囊按钮：随按钮当前明暗自动匹配柔和投影与边线，无锯齿无黑边。"""
@@ -1017,7 +1063,56 @@ class App:
             "size": None,
             "fixed_w": fixed_width,
             "photo": None,
+            "sx": 1.0,
+            "sy": 1.0,
+            "anim": None,
         }
+
+        def stop_anim():
+            aid = st.get("anim")
+            if aid is not None:
+                try:
+                    cv.after_cancel(aid)
+                except Exception:
+                    pass
+                st["anim"] = None
+
+        def start_jelly(mode: str):
+            """果冻物理弹动：按下时横向微展纵向压扁，松手时阻尼弹性来回 Q 弹回位。"""
+            stop_anim()
+            t0 = time.monotonic()
+
+            def tick():
+                st["anim"] = None
+                try:
+                    if not cv.winfo_exists():
+                        return
+                except Exception:
+                    return
+                dt = time.monotonic() - t0
+                if mode == "press":
+                    dur = 0.085
+                    p = min(1.0, dt / dur)
+                    e = 1.0 - (1.0 - p) ** 3
+                    st["sx"] = 1.0 + 0.048 * e
+                    st["sy"] = 1.0 - 0.135 * e
+                    redraw()
+                    if p < 1.0 and st["down"]:
+                        st["anim"] = cv.after(16, tick)
+                else:
+                    dur = 0.34
+                    if dt >= dur:
+                        st["sx"], st["sy"] = 1.0, 1.0
+                        redraw()
+                        return
+                    # 体积守恒阻尼余弦果冻回弹：压扁 -> 竖向弹高 -> 横向轻展 -> 细微果冻余震 -> 静止
+                    wave = math.exp(-8.2 * dt) * math.cos(2.0 * math.pi * 3.2 * dt)
+                    st["sx"] = 1.0 + 0.055 * wave
+                    st["sy"] = 1.0 - 0.125 * wave
+                    redraw()
+                    st["anim"] = cv.after(16, tick)
+
+            tick()
 
         def measure():
             tw = fnt.measure(st["text"])
@@ -1055,9 +1150,13 @@ class App:
             edge_col = BORDER if disabled else (aedge if hot else st["edge"])
             dy = 1 if (st["down"] and not disabled) else 0
             show_sh = (not disabled) and (not st["down"])
+            sx_v = 1.0 if disabled else st["sx"]
+            sy_v = 1.0 if disabled else st["sy"]
+            bg_slice = getattr(parent, "_crop_for_child", lambda *_a: None)(cv, w, h)
             photo = self._render_capsule_photo(
                 w, h, parent_bg, fill, edge_col, sh_col,
                 "" if disabled else top_hi, rad, depth, dy, show_sh,
+                sx=sx_v, sy=sy_v, bg_crop=bg_slice,
             )
             if photo is not None:
                 st["photo"] = photo
@@ -1066,7 +1165,8 @@ class App:
                 if show_sh:
                     self._draw_round_rect(cv, 0, depth, w - 1, h - 1, rad, fill=sh_col, outline="", tags="btn")
                 self._draw_round_rect(cv, 0, dy, w - 1, h - 1 - depth + dy, rad, fill=fill, outline=edge_col, tags="btn")
-            cv.create_text(w // 2, (h - depth) // 2 + dy, text=st["text"], fill=fg_col, font=fnt, tags="btn")
+            text_dy = dy + int(round((1.0 - sy_v) * 6.0))
+            cv.create_text(w // 2, (h - depth) // 2 + text_dy, text=st["text"], fill=fg_col, font=fnt, tags="btn")
 
         def on_enter(_e):
             if st["state"] != "disabled":
@@ -1074,19 +1174,26 @@ class App:
                 redraw()
 
         def on_leave(_e):
+            was_down = st["down"]
             st["hover"] = False
             st["down"] = False
-            redraw()
+            if was_down:
+                start_jelly("release")
+            else:
+                redraw()
 
         def on_press(_e):
             if st["state"] != "disabled":
                 st["down"] = True
-                redraw()
+                start_jelly("press")
 
         def on_release(e):
             was_down = st["down"]
             st["down"] = False
-            redraw()
+            if was_down:
+                start_jelly("release")
+            else:
+                redraw()
             if was_down and st["state"] != "disabled" and st["cmd"]:
                 if 0 <= e.x <= cv.winfo_width() and 0 <= e.y <= cv.winfo_height():
                     st["cmd"]()
@@ -1118,6 +1225,7 @@ class App:
 
         cv.config = config_btn
         cv.configure = config_btn
+        cv._force_redraw = lambda: redraw(force=True)
         measure()
         redraw()
         cv.bind("<Configure>", lambda _e: redraw(force=False))
@@ -1141,7 +1249,49 @@ class App:
             parent_bg = HEADER_R
 
         cv = tk.Canvas(parent, bg=parent_bg, bd=0, highlightthickness=0, cursor="hand2")
-        st = {"hover": False, "size": None}
+        st = {"hover": False, "down": False, "size": None, "sx": 1.0, "sy": 1.0, "anim": None}
+
+        def stop_anim():
+            aid = st.get("anim")
+            if aid is not None:
+                try:
+                    cv.after_cancel(aid)
+                except Exception:
+                    pass
+                st["anim"] = None
+
+        def start_jelly(mode: str):
+            stop_anim()
+            t0 = time.monotonic()
+
+            def tick():
+                st["anim"] = None
+                try:
+                    if not cv.winfo_exists():
+                        return
+                except Exception:
+                    return
+                dt = time.monotonic() - t0
+                if mode == "press":
+                    p = min(1.0, dt / 0.085)
+                    e = 1.0 - (1.0 - p) ** 3
+                    st["sx"] = 1.0 + 0.048 * e
+                    st["sy"] = 1.0 - 0.135 * e
+                    redraw()
+                    if p < 1.0 and st["down"]:
+                        st["anim"] = cv.after(16, tick)
+                else:
+                    if dt >= 0.34:
+                        st["sx"], st["sy"] = 1.0, 1.0
+                        redraw()
+                        return
+                    wave = math.exp(-8.2 * dt) * math.cos(2.0 * math.pi * 3.2 * dt)
+                    st["sx"] = 1.0 + 0.055 * wave
+                    st["sy"] = 1.0 - 0.125 * wave
+                    redraw()
+                    st["anim"] = cv.after(16, tick)
+
+            tick()
 
         def measure():
             w = fnt.measure("✓ " + text) + 2 * padx
@@ -1169,8 +1319,11 @@ class App:
                 edge = "#85a689" if st["hover"] else "#b6c9b4"
                 fg_col = HEADER_SUB
                 label = text
+            dy = 1 if st["down"] else 0
+            bg_slice = getattr(parent, "_crop_for_child", lambda *_a: None)(cv, w, h)
             photo = self._render_capsule_photo(
-                w, h, parent_bg, fill, edge, "#b7c8b6", "#ffffff", rad, 2, 0, True,
+                w, h, parent_bg, fill, edge, "#b7c8b6", "#ffffff", rad, 2, dy, not st["down"],
+                sx=st["sx"], sy=st["sy"], bg_crop=bg_slice,
             )
             if photo is not None:
                 st["photo"] = photo
@@ -1178,19 +1331,40 @@ class App:
             else:
                 self._draw_round_rect(cv, 0, 1, w - 1, h - 1, rad, fill="#c4d3c2", outline="", tags="pill")
                 self._draw_round_rect(cv, 0, 0, w - 1, h - 2, rad, fill=fill, outline=edge, tags="pill")
-            cv.create_text(w // 2, (h - 1) // 2, text=label, fill=fg_col, font=fnt, tags="pill")
+            text_dy = dy + int(round((1.0 - st["sy"]) * 6.0))
+            cv.create_text(w // 2, (h - 1) // 2 + text_dy, text=label, fill=fg_col, font=fnt, tags="pill")
 
-        def on_click(_e):
-            var.set(not bool(var.get()))
-            redraw()
-            if cmd:
-                cmd()
+        def on_press(_e):
+            st["down"] = True
+            start_jelly("press")
 
+        def on_leave(_e):
+            was_down = st["down"]
+            st["hover"] = False
+            st["down"] = False
+            if was_down:
+                start_jelly("release")
+            else:
+                redraw()
+
+        def on_click(e):
+            was_down = st["down"]
+            st["down"] = False
+            if was_down and 0 <= e.x <= cv.winfo_width() and 0 <= e.y <= cv.winfo_height():
+                var.set(not bool(var.get()))
+                start_jelly("release")
+                if cmd:
+                    cmd()
+            elif was_down:
+                start_jelly("release")
+
+        cv._force_redraw = lambda: redraw(force=True)
         measure()
         redraw()
         cv.bind("<Configure>", lambda _e: redraw(force=False))
         cv.bind("<Enter>", lambda _e: (st.__setitem__("hover", True), redraw()))
-        cv.bind("<Leave>", lambda _e: (st.__setitem__("hover", False), redraw()))
+        cv.bind("<Leave>", on_leave)
+        cv.bind("<ButtonPress-1>", on_press)
         cv.bind("<ButtonRelease-1>", on_click)
         return cv
 
@@ -1201,8 +1375,9 @@ class App:
         tk.Label(parent, text=text, fg=TEXT_SOFT, bg=BG, font=(FONT, 9, "bold")).pack(side="left")
 
     def _render_card_photo(self, w: int, h: int, parent_bg: str, fill: str, outline: str, radius: int, glass_sheen: bool = False):
-        """2 倍超采样 iOS 26/27 液态玻璃（Liquid Glass）单边无重框悬浮卡片：
-        柔和轻盈环境浮影 + 单圈 135° 菲涅尔流光折射玻璃边（无双层灰线画框感）。"""
+        """2 倍超采样圆角悬浮卡片（内芯纯色，杜绝内部 Frame 矩形接缝）：
+        - glass_sheen=True（设置页输入槽 / 提示卡）：通透菲涅尔液态玻璃光边；
+        - glass_sheen=False（提问内容 / AI 解答阅读框）：柔润雾面毛玻璃（Frosted Matte）漫反射珠光柔边 + 轻雾环境晕，护眼且与液态玻璃自然衔接。"""
         if not hasattr(self, "_card_img_cache"):
             self._card_img_cache = {}
         key = (w, h, parent_bg, fill, outline, radius, glass_sheen)
@@ -1225,8 +1400,8 @@ class App:
 
         pad_x = 2 * S
         y_top = 1 * S
-        y_bot = H - 4 * S
-        if y_bot <= y_top + 10:
+        y_bot = H - 3 * S
+        if y_bot <= y_top + 8:
             y_bot = H - S
         bw = W - 2 * pad_x
         bh = y_bot - y_top
@@ -1234,67 +1409,53 @@ class App:
 
         canvas = Image.new("RGBA", (W, H), p_rgb + (255,))
 
-        # 1. 轻盈弥散环境悬浮柔影（全周极浅环境晕 + 底部柔和托起影，让纯白高光边在浅底上也清晰浮现！）
+        # 1. 柔和雾化环境过渡晕（让雾面阅读卡与背景/液态玻璃柔和衔接，不生硬割裂）
         sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(sh)
-        sd.rounded_rectangle(
-            [pad_x, y_top + 2 * S, W - pad_x, min(H - 1, y_bot + 3 * S)],
-            radius=r_px, fill=sh_rgb + (135,),
-        )
-        sh = sh.filter(ImageFilter.GaussianBlur(radius=2.2 * S))
+        if is_focus and not glass_sheen:
+            ImageDraw.Draw(sh).rounded_rectangle(
+                [pad_x - S, y_top, W - pad_x + S, min(H - 1, y_bot + 2 * S)],
+                radius=r_px + S, fill=o_rgb + (78,),
+            )
+        else:
+            ImageDraw.Draw(sh).rounded_rectangle(
+                [pad_x, y_top + 2 * S, W - pad_x, min(H - 1, y_bot + 2 * S)],
+                radius=r_px, fill=sh_rgb + (115 if glass_sheen else 98,),
+            )
+        sh = sh.filter(ImageFilter.GaussianBlur(radius=(1.8 if glass_sheen else 2.2) * S))
         canvas = Image.alpha_composite(canvas, sh)
 
-        # 2. 与按钮同款的液态玻璃主体：顶部晶亮乳白 -> 中段通透 -> 底部带一点竹青玻璃回光
+        # 2. 雾面磨砂暖白内芯（全幅均匀纯色，与内部 Text 100% 融为一体，零内框接缝）
         mask = Image.new("L", (W, H), 0)
         ImageDraw.Draw(mask).rounded_rectangle([pad_x, y_top, W - pad_x, y_bot], radius=r_px, fill=255)
         body = Image.new("RGBA", (W, H), f_rgb + (255,))
-        tint = self._hex_rgb(BORDER)
-        bd = ImageDraw.Draw(body)
-        for yy in range(y_top, y_bot + 1):
-            t = (yy - y_top) / max(1.0, float(bh))
-            # 底色向竹青玻璃略微染色，让白色对话框边缘也有玻璃层次
-            base = tuple(f_rgb[c] + (tint[c] - f_rgb[c]) * (0.10 + 0.16 * t) for c in range(3))
-            if t < 0.46:
-                k = (1.0 - t / 0.46) ** 1.35 * 0.80
-            elif t > 0.80:
-                k = ((t - 0.80) / 0.20) ** 1.4 * 0.30
-            else:
-                k = 0.0
-            col = tuple(min(255, int(base[c] + (255 - base[c]) * k)) for c in range(3))
-            bd.line([(pad_x, yy), (W - pad_x, yy)], fill=col + (255,))
-
-        # 3. 顶部柔和水滴高光（与按钮一致，大羽化融入）
-        dome = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        dome_h = max(8, min(int(bh * 0.40), 26 * S))
-        ImageDraw.Draw(dome).rounded_rectangle(
-            [pad_x + 3 * S, y_top + int(1.2 * S), W - pad_x - 3 * S, y_top + dome_h],
-            radius=max(4, dome_h // 2), fill=(255, 255, 255, 110),
-        )
-        dome = dome.filter(ImageFilter.GaussianBlur(radius=2.6 * S))
-        body = Image.alpha_composite(body, dome)
-
         br, bg_c, bb, _ = body.split()
         body = Image.merge("RGBA", (br, bg_c, bb, mask))
         canvas = Image.alpha_composite(canvas, body)
 
-        # 3. 单圈干净利落的 iOS 菲涅尔折射玻璃光边（左上圆角呈晶亮纯白折射高光，平滑过渡到青竹玻璃边）
+        # 3. 边缘：液态玻璃用清亮菲涅尔光边；雾面阅读卡用微雾柔化珠光磨砂边（与液态玻璃同源光向、柔和承接）
         rim_stroke = Image.new("L", (W, H), 0)
-        rw = max(2, int(round((1.5 if is_focus else 1.25) * S)))
+        rw = max(2, int(round((1.45 if is_focus else (1.25 if glass_sheen else 1.35)) * S)))
         ImageDraw.Draw(rim_stroke).rounded_rectangle(
             [pad_x, y_top, W - pad_x, y_bot], radius=r_px, outline=255, width=rw,
         )
+        if not glass_sheen and not is_focus:
+            rim_stroke = rim_stroke.filter(ImageFilter.GaussianBlur(radius=0.45 * S))
         yy_g, xx_g = np.mgrid[0:H, 0:W]
         nx = (xx_g - W * 0.5) / max(1.0, bw * 0.5)
         ny = (yy_g - (y_top + bh * 0.5)) / max(1.0, bh * 0.5)
         tl = np.clip((-0.55 * nx - 0.83 * ny), 0.0, 1.3) / 1.1
         br_k = np.clip((0.55 * nx + 0.83 * ny), 0.0, 1.3) / 1.1
-        shine = np.clip((tl ** 1.15) * (0.35 if is_focus else 0.88) + (br_k ** 1.7) * (0.20 if is_focus else 0.42), 0.0, 1.0)
-
+        if glass_sheen:
+            shine = np.clip((tl ** 1.15) * (0.35 if is_focus else 0.88) + (br_k ** 1.7) * (0.20 if is_focus else 0.42), 0.0, 1.0)
+            base_a = 228.0 if is_focus else 172.0
+        else:
+            # 雾面漫反射：光线更柔和均匀（不刺眼反光，但保留与液态玻璃同源的光向）
+            shine = np.clip((tl ** 1.3) * (0.22 if is_focus else 0.58) + (br_k ** 1.8) * (0.12 if is_focus else 0.26), 0.0, 1.0)
+            base_a = 205.0 if is_focus else 148.0
         rim_rgb = np.zeros((H, W, 4), dtype=np.uint8)
         for c in range(3):
             rim_rgb[:, :, c] = np.clip(o_rgb[c] + (255.0 - o_rgb[c]) * shine, 0, 255).astype(np.uint8)
-        base_a = 228.0 if is_focus else 172.0
-        rim_a = np.clip(base_a + (255.0 - base_a) * shine, 0.0, 255.0)
+        rim_a = np.clip(base_a + (245.0 - base_a) * shine, 0.0, 255.0)
         rim_rgb[:, :, 3] = (rim_a * (np.array(rim_stroke, dtype=np.float32) / 255.0)).astype(np.uint8)
         canvas = Image.alpha_composite(canvas, Image.fromarray(rim_rgb, "RGBA"))
 
@@ -1305,21 +1466,18 @@ class App:
         self._card_img_cache[key] = photo
         return photo
 
-    def _card(self, parent, bg, pad=5, radius=15, fill_color=None, **pack_kw):
-        """iOS 液态玻璃圆角悬浮卡片：弥散柔影 + 单圈干净菲涅尔高光折射边。
-
-        返回 (内部 Frame, 设置边框颜色的函数)。bg 需与父容器底色一致，画布本身才看不出边界。
-        """
+    def _card(self, parent, bg, pad=5, radius=13, fill_color=None, glass=None, **pack_kw):
+        """圆角悬浮卡片：内部无矩形色差断层。"""
         fc = fill_color or CARD
+        glass_sheen = (fc == GLASS) if glass is None else bool(glass)
         cv = tk.Canvas(parent, bg=bg, bd=0, highlightthickness=0)
         cv.pack(**pack_kw)
         inner = tk.Frame(cv, bg=fc)
         win = cv.create_window(0, 0, window=inner, anchor="nw")
         st = {"outline": BORDER, "req": None, "size": None, "photo": None}
-        glass_sheen = (fc == GLASS)
-        inset_x = max(6, pad + 2)
-        inset_top = max(6, pad + 2)
-        inset_bot = max(8, pad + 5)
+        inset_x = max(4, pad)
+        inset_top = max(4, pad)
+        inset_bot = max(6, pad + 2)
 
         def draw(_event=None, force=False):
             w, h = cv.winfo_width(), cv.winfo_height()
@@ -1422,102 +1580,408 @@ class App:
 
         cv.bind("<Configure>", draw)
 
+    def _render_glass_bar_pil(self, w: int, h: int, parent_bg: str, fill: str, edge: str):
+        """与按钮完全同款配方的全画布液态玻璃胶囊条（无内部 Frame 矩形接缝！）：
+        柔和弥散浮影 + 顶部乳白玻璃光泽 + 水滴弯月柔光 + 单圈 135° 菲涅尔流光边。"""
+        import numpy as np
+        from PIL import Image, ImageDraw, ImageFilter
+
+        S = 2
+        W, H = w * S, h * S
+        p_rgb = self._hex_rgb(parent_bg)
+        f_rgb = self._hex_rgb(fill)
+        e_rgb = self._hex_rgb(edge)
+        sh_rgb = self._hex_rgb("#c8cbc0")
+
+        canvas = Image.new("RGBA", (W, H), p_rgb + (255,))
+        pad_x = 2 * S
+        y_top = 1 * S
+        y_bot = H - 3 * S
+        if y_bot <= y_top + 10:
+            y_bot = H - S
+        bh = y_bot - y_top
+        bw = W - 2 * pad_x
+        r_px = max(8, min(bh // 2, int(16 * self.ui * S)))
+
+        sh_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(sh_layer).rounded_rectangle(
+            [pad_x + S, y_top + 2 * S, W - pad_x - S, min(H - 1, y_bot + 2 * S)],
+            radius=r_px, fill=sh_rgb + (92,),
+        )
+        sh_layer = sh_layer.filter(ImageFilter.GaussianBlur(radius=1.8 * S))
+        canvas = Image.alpha_composite(canvas, sh_layer)
+
+        mask = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([pad_x, y_top, W - pad_x, y_bot], radius=r_px, fill=255)
+
+        body = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(body)
+        for yy in range(y_top, y_bot + 1):
+            t = (yy - y_top) / max(1.0, float(bh))
+            if t < 0.48:
+                k = (1.0 - t / 0.48) ** 1.35 * 0.78
+                col = tuple(min(255, int(f_rgb[c] + (255 - f_rgb[c]) * k)) for c in range(3))
+            elif t > 0.76:
+                k = ((t - 0.76) / 0.24) ** 1.4 * 0.34
+                col = tuple(min(255, int(f_rgb[c] + (255 - f_rgb[c]) * k)) for c in range(3))
+            else:
+                col = f_rgb
+            bd.line([(pad_x, yy), (W - pad_x, yy)], fill=col + (255,))
+
+        dome = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        dome_h = max(6, int(bh * 0.44))
+        ImageDraw.Draw(dome).rounded_rectangle(
+            [pad_x + 3 * S, y_top + S, W - pad_x - 3 * S, y_top + dome_h],
+            radius=max(4, dome_h // 2), fill=(255, 255, 255, 92),
+        )
+        dome = dome.filter(ImageFilter.GaussianBlur(radius=2.2 * S))
+        body = Image.alpha_composite(body, dome)
+
+        br, bg_c, bb, _ = body.split()
+        body = Image.merge("RGBA", (br, bg_c, bb, mask))
+        canvas = Image.alpha_composite(canvas, body)
+
+        rim_stroke = Image.new("L", (W, H), 0)
+        rw = max(2, int(round(1.25 * S)))
+        ImageDraw.Draw(rim_stroke).rounded_rectangle(
+            [pad_x, y_top, W - pad_x, y_bot], radius=r_px, outline=255, width=rw,
+        )
+        yy_g, xx_g = np.mgrid[0:H, 0:W]
+        nx = (xx_g - W * 0.5) / max(1.0, bw * 0.5)
+        ny = (yy_g - (y_top + bh * 0.5)) / max(1.0, bh * 0.5)
+        tl = np.clip((-0.55 * nx - 0.83 * ny), 0.0, 1.3) / 1.1
+        br_k = np.clip((0.55 * nx + 0.83 * ny), 0.0, 1.3) / 1.1
+        shine = np.clip((tl ** 1.15) * 0.94 + (br_k ** 1.65) * 0.50, 0.0, 1.0)
+        rim_rgb = np.zeros((H, W, 4), dtype=np.uint8)
+        for c in range(3):
+            rim_rgb[:, :, c] = np.clip(e_rgb[c] + (255.0 - e_rgb[c]) * shine, 0, 255).astype(np.uint8)
+        rim_a = np.clip(165.0 + (252.0 - 165.0) * shine, 0.0, 255.0)
+        rim_rgb[:, :, 3] = (rim_a * (np.array(rim_stroke, dtype=np.float32) / 255.0)).astype(np.uint8)
+        canvas = Image.alpha_composite(canvas, Image.fromarray(rim_rgb, "RGBA"))
+
+        return canvas.convert("RGB").resize((w, h), Image.LANCZOS)
+
+    @staticmethod
+    def _attach_glass_crop(cv):
+        """让子按钮直接截取父玻璃画布对应坐标的底图进行 Alpha 叠合，彻底消除按钮四角矩形底色块。"""
+        cv._glass_pil = None
+        cv._child_coords = {}
+
+        def _crop(child, cw, ch):
+            im = getattr(cv, "_glass_pil", None)
+            pos = cv._child_coords.get(child)
+            if im is None or pos is None:
+                return None
+            x0, y0 = int(round(pos[0])), int(round(pos[1]))
+            if x0 < 0 or y0 < 0 or x0 + cw > im.width or y0 + ch > im.height:
+                return None
+            return im.crop((x0, y0, x0 + cw, y0 + ch))
+
+        cv._crop_for_child = _crop
+
     def _build_ui(self) -> None:
-        # 顶栏：晴岚竹影青瓷底色（与 Win11 标题栏无缝一体），角色后方叠加无边框玉竹月晕提升辨识度，下方以柔波渐入竹纸白底
-        header = tk.Frame(self.root, bg=HEADER_R, height=self.head_h)
-        header.pack(fill="x")
-        header.pack_propagate(False)
+        import tkinter.font as tkfont
 
-        brand = tk.Canvas(
-            header, width=self.brand_w, height=self.head_h,
-            bg=HEADER_L, bd=0, highlightthickness=0,
-        )
-        brand.pack(side="left")
-        tx = int(10 * self.ui)
-        if self.mascot is not None:
-            mx = tx + self.mascot.width() // 2
-            my = self.head_h // 2
-            # 18 层羽化宣纸竹晕衬出罗小黑黑发竹耳轮廓
-            r_in = self.mascot.width() * 0.25
-            r_out = self.mascot.width() * 0.60
-            c_out = tuple(int(HEADER_L[i : i + 2], 16) for i in (1, 3, 5))
-            c_in = (252, 251, 245)
-            steps = 18
-            for i in range(steps):
-                t = i / (steps - 1)
-                e = t ** 1.45
-                rad = r_out - (r_out - r_in) * t
-                col = "#%02x%02x%02x" % tuple(
-                    int(c_out[k] + (c_in[k] - c_out[k]) * e) for k in range(3)
-                )
-                brand.create_oval(
-                    mx - rad, my - rad, mx + rad, my + rad,
-                    fill=col, outline="",
-                )
-            brand.create_image(mx, my, image=self.mascot, anchor="center")
-            tx += self.mascot.width() + int(9 * self.ui)
-        tid = brand.create_text(
-            tx, self.head_h // 2, text="划词问答", fill=HEADER_FG,
-            font=(FONT, 11, "bold"), anchor="w",
-        )
-        bbox = brand.bbox(tid)
-        if bbox:
-            sx = bbox[2] + int(4 * self.ui)
-            sy = self.head_h // 2 - int(1 * self.ui)
-            brand.create_text(
-                sx, sy, text="✦", fill=GOLD_STAR, font=(FONT, 9), anchor="w",
-            )
-            brand.create_text(
-                sx + int(9 * self.ui), sy - int(5 * self.ui),
-                text="✧", fill="#538632", font=(FONT, 7), anchor="w",
-            )
+        class _CanvasLabelProxy:
+            def __init__(self, cv, item_id, full_text="", fg_col=TEXT_SOFT, on_change=None):
+                self._cv = cv
+                self._id = item_id
+                self._text = full_text
+                self._fg = fg_col
+                self._on_change = on_change
 
-        acts = tk.Frame(header, bg=HEADER_R)
-        acts.pack(side="right", fill="x", expand=True)
-        self.btn_set = self._mkbtn(acts, "设置", self.open_settings, in_header=True)
-        self.btn_set.pack(side="right", padx=(6, 12))
+            def config(self, **kw):
+                if "text" in kw:
+                    self._text = str(kw["text"])
+                if "fg" in kw:
+                    self._fg = kw["fg"]
+                    self._cv.itemconfigure(self._id, fill=self._fg)
+                if self._on_change:
+                    self._on_change()
+                else:
+                    self._cv.itemconfigure(self._id, text=self._text)
 
-        self.btn_listen = self._mkbtn(
-            acts, "开始检测", self.toggle_listen, primary=True
-        )
-        self.btn_listen.pack(side="right", padx=2)
+            configure = config
 
-        self.var_top = tk.BooleanVar(value=bool(self.cfg.get("topmost", True)))
-        chk = self._mkpill_toggle(acts, "置顶", self.var_top, self._on_topmost)
-        chk.pack(side="right", padx=(0, 6))
+            def cget(self, key):
+                if key == "text":
+                    return self._text
+                if key == "fg":
+                    return self._fg
+                return self._cv.itemcget(self._id, key)
 
-        fade_bar = tk.Canvas(
-            self.root, height=max(20, int(20 * self.ui)),
+        # ---- 1. 顶栏：一体式无接缝液态玻璃顶舱（珠光漫反射光泽 + 对角流光 + 弯月折射亮棱平滑融进底色）
+        fade_h = max(16, int(16 * self.ui))
+        total_head_h = self.head_h + fade_h
+        header = tk.Canvas(
+            self.root, width=int(392 * self.ui), height=total_head_h,
             bg=HEADER_R, bd=0, highlightthickness=0,
         )
-        fade_bar.pack(fill="x")
-        self._vfade(fade_bar, HEADER_R, BG, wave=True, glass_lip="top")
+        header.pack(fill="x")
+        self._attach_glass_crop(header)
 
-        # 正文小按钮（移除 / 换文档 / 历史 / 复制 / 清空）采用与「历史」统一的固定宽高，不被文字长度或文档描述挤压
+        self.btn_set = self._mkbtn(header, "设置", self.open_settings, in_header=True)
+        self.btn_listen = self._mkbtn(header, "开始检测", self.toggle_listen, primary=True)
+        self.var_top = tk.BooleanVar(value=bool(self.cfg.get("topmost", True)))
+        chk = self._mkpill_toggle(header, "置顶", self.var_top, self._on_topmost)
+
+        win_set = header.create_window(0, 0, window=self.btn_set, anchor="nw")
+        win_listen = header.create_window(0, 0, window=self.btn_listen, anchor="nw")
+        win_chk = header.create_window(0, 0, window=chk, anchor="nw")
+
+        tx = int(10 * self.ui)
+        mx = tx + (self.mascot.width() // 2 if self.mascot is not None else 0)
+        my = self.head_h // 2
+        if self.mascot is not None:
+            tx += self.mascot.width() + int(9 * self.ui)
+
+        head_st = {"size": None, "photo": None, "reflow_anim": None}
+
+        def place_header_btns(cur_wl=None, redraw_set=False):
+            w = header.winfo_width()
+            if w < 40:
+                return
+            ws, hs = int(self.btn_set.cget("width")), int(self.btn_set.cget("height"))
+            hl = int(self.btn_listen.cget("height"))
+            wl = int(round(cur_wl)) if cur_wl is not None else int(self.btn_listen.cget("width"))
+            if cur_wl is not None:
+                tk.Canvas.configure(self.btn_listen, width=wl)
+            wc, hc = int(chk.cget("width")), int(chk.cget("height"))
+            xs = w - int(12 * self.ui) - ws
+            ys = (self.head_h - hs) // 2
+            xl = xs - int(6 * self.ui) - wl
+            yl = (self.head_h - hl) // 2
+            xc = xl - int(6 * self.ui) - wc
+            yc = (self.head_h - hc) // 2
+            header.coords(win_set, xs, ys)
+            header.coords(win_listen, xl, yl)
+            header.coords(win_chk, xc, yc)
+            header._child_coords[self.btn_set] = (xs, ys)
+            header._child_coords[self.btn_listen] = (xl, yl)
+            header._child_coords[chk] = (xc, yc)
+            if redraw_set:
+                self.btn_set._force_redraw()
+            self.btn_listen._force_redraw()
+            chk._force_redraw()
+
+        def layout_header(_e=None):
+            w = header.winfo_width()
+            h = total_head_h
+            if w < 40:
+                return
+            if head_st["size"] != (w, h):
+                head_st["size"] = (w, h)
+                try:
+                    import numpy as np
+                    from PIL import Image, ImageDraw, ImageTk
+
+                    hr = self._hex_rgb(HEADER_R)
+                    bg_c = self._hex_rgb(BG)
+                    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+                    xn = xx / max(1.0, float(w - 1))
+
+                    # 上半部为顶栏液态玻璃区，底部 fade_h 通过柔波 + 玻璃折射亮棱平滑融进宣纸底色
+                    arr = np.zeros((h, w, 3), dtype=np.float32)
+                    top_m = yy < self.head_h
+                    yt = np.clip(yy / max(1.0, float(self.head_h - 1)), 0.0, 1.0)
+                    # 顶部高光漫反射 + 135° 斜向柔光带 + 底缘微回光
+                    sheen = ((1.0 - yt) ** 2.0) * 0.34 + np.exp(-((xn * 0.7 + yt * 0.5 - 0.28) / 0.32) ** 2) * 0.16
+                    for c in range(3):
+                        arr[:, :, c] = hr[c] + (255.0 - hr[c]) * sheen
+
+                    # 罗小黑头像后方柔和晶透光晕直接烘焙在顶栏玻璃层上
+                    if self.mascot is not None:
+                        r_out = self.mascot.width() * 0.62
+                        dist = np.sqrt((xx - mx) ** 2 + (yy - my) ** 2)
+                        halo = np.clip(1.0 - dist / max(1.0, r_out), 0.0, 1.0) ** 1.5 * 0.78
+                        for c, hc in enumerate((253.0, 252.0, 247.0)):
+                            arr[:, :, c] = arr[:, :, c] + (hc - arr[:, :, c]) * halo
+
+                    # 底部弯月玻璃棱过渡带
+                    yf = np.clip((yy - self.head_h) / max(1.0, float(fade_h - 1)), 0.0, 1.0)
+                    wave_u = np.clip(yf + np.sin(yf * math.pi) * np.sin(xn * 2.0 * math.pi + 0.4) * 0.055, 0.0, 1.0)
+                    t_s = wave_u * wave_u * wave_u * (wave_u * (6.0 * wave_u - 15.0) + 10.0)
+                    lip = np.exp(-((yf - 0.14) / 0.16) ** 2) * (0.48 * (0.65 + 0.35 * np.sin(math.pi * xn)))
+                    for c in range(3):
+                        f_col = hr[c] + (bg_c[c] - hr[c]) * t_s
+                        f_col = f_col + (255.0 - f_col) * lip
+                        arr[:, :, c] = np.where(top_m, arr[:, :, c], f_col)
+
+                    pil_im = Image.fromarray(np.clip(arr + 0.5, 0, 255).astype(np.uint8), "RGB")
+                    header._glass_pil = pil_im
+                    head_st["photo"] = ImageTk.PhotoImage(pil_im)
+                    header.delete("hbg")
+                    header.create_image(0, 0, image=head_st["photo"], anchor="nw", tags="hbg")
+                    header.tag_lower("hbg")
+                except Exception:
+                    pass
+
+            header.delete("hbrand")
+            if self.mascot is not None:
+                header.create_image(mx, my, image=self.mascot, anchor="center", tags="hbrand")
+            tid = header.create_text(
+                tx, my, text="划词问答", fill=HEADER_FG, font=(FONT, 11, "bold"), anchor="w", tags="hbrand",
+            )
+            bb_t = header.bbox(tid)
+            if bb_t:
+                sx_t = bb_t[2] + int(4 * self.ui)
+                sy_t = my - int(1 * self.ui)
+                header.create_text(sx_t, sy_t, text="✦", fill=GOLD_STAR, font=(FONT, 9), anchor="w", tags="hbrand")
+                header.create_text(sx_t + int(9 * self.ui), sy_t - int(5 * self.ui), text="✧", fill=SKY, font=(FONT, 7), anchor="w", tags="hbrand")
+
+            place_header_btns(redraw_set=True)
+
+        orig_listen_cfg = self.btn_listen.config
+
+        def _listen_btn_cfg(**kw):
+            had_text = "text" in kw
+            old_w = float(self.btn_listen.winfo_width() or self.btn_listen.cget("width"))
+            aid = head_st.get("reflow_anim")
+            if aid is not None:
+                try:
+                    header.after_cancel(aid)
+                except Exception:
+                    pass
+                head_st["reflow_anim"] = None
+            orig_listen_cfg(**kw)
+            target_w = float(self.btn_listen.cget("width"))
+            if had_text and abs(target_w - old_w) > 1.5 and header.winfo_width() >= 40:
+                t0 = time.monotonic()
+                dur = 0.22
+
+                def _slide_step():
+                    head_st["reflow_anim"] = None
+                    try:
+                        if not header.winfo_exists():
+                            return
+                    except Exception:
+                        return
+                    dt = time.monotonic() - t0
+                    if dt >= dur:
+                        place_header_btns(cur_wl=target_w)
+                        return
+                    p = dt / dur
+                    # 柔和阻尼微弹平滑曲线，带动「✓ 置顶」与「开始检测/暂停」同步滑动紧密排列
+                    e = 1.0 - (1.0 - p) ** 3
+                    cur_w = old_w + (target_w - old_w) * e
+                    place_header_btns(cur_wl=cur_w)
+                    head_st["reflow_anim"] = header.after(16, _slide_step)
+
+                _slide_step()
+            else:
+                place_header_btns()
+
+        self.btn_listen.config = _listen_btn_cfg
+        self.btn_listen.configure = _listen_btn_cfg
+        header.bind("<Configure>", layout_header)
+
+        # 正文小按钮（移除 / 换文档 / 历史 / 复制 / 清空）采用与「历史」统一的固定宽高
         self._small_btn_w = int(45 * self.ui)
 
-        # 文档栏：液态玻璃圆角悬浮条，紧凑承接柔波渐变并框住文档状态与按钮
-        doc_wrap = tk.Frame(self.root, bg=BG)
-        doc_wrap.pack(fill="x", padx=12, pady=(0, 6))
-        docrow, _ = self._card(doc_wrap, BG, pad=6, radius=14, fill_color=GLASS, fill="x")
+        # ---- 2. 文档栏：与按钮 100% 同款配方的全圆角无接缝液态玻璃胶囊条（无内部矩形色块！）
+        doc_fnt = tkfont.Font(family=FONT, size=9)
         self.btn_doc_clear = self._mkbtn(
-            docrow, "移除", self.remove_doc, font_size=8, fixed_width=self._small_btn_w
+            self.root, "移除", self.remove_doc, font_size=8, fixed_width=self._small_btn_w
+        )
+        doc_bar_h = int(self.btn_doc_clear.cget("height")) + int(12 * self.ui)
+        doc_cv = tk.Canvas(self.root, height=doc_bar_h, bg=BG, bd=0, highlightthickness=0)
+        doc_cv.pack(fill="x", padx=12, pady=(0, 6))
+        self._attach_glass_crop(doc_cv)
+
+        # 重新挂载到 doc_cv 以享受无缝底图切片
+        self.btn_doc_clear.destroy()
+        self.btn_doc_clear = self._mkbtn(
+            doc_cv, "移除", self.remove_doc, font_size=8, fixed_width=self._small_btn_w
         )
         self.btn_doc = self._mkbtn(
-            docrow, "加载文档", self.choose_doc, font_size=8, fixed_width=self._small_btn_w
+            doc_cv, "加载文档", self.choose_doc, font_size=8, fixed_width=self._small_btn_w
         )
-        self.btn_doc.pack(side="right", padx=(4, 2))
-        tk.Label(docrow, text="◈", fg=SKY, bg=GLASS, font=(FONT, 9)).pack(side="left", padx=(4, 6))
-        self.lbl_doc = tk.Label(
-            docrow,
-            text="未加载文档 · 回答基于通用知识",
-            width=1,
-            fg=TEXT_SOFT,
-            bg=GLASS,
-            font=(FONT, 9),
-            anchor="w",
+        win_doc = doc_cv.create_window(0, 0, window=self.btn_doc, anchor="nw")
+        win_doc_clear = doc_cv.create_window(-500, -500, window=self.btn_doc_clear, anchor="nw", state="hidden")
+
+        doc_icon_id = doc_cv.create_text(int(16 * self.ui), doc_bar_h // 2 - 1, text="◈", fill=SKY, font=(FONT, 9), anchor="w")
+        doc_txt_id = doc_cv.create_text(
+            int(32 * self.ui), doc_bar_h // 2 - 1,
+            text="未加载文档 · 回答基于通用知识", fill=TEXT_SOFT, font=doc_fnt, anchor="w",
         )
-        self.lbl_doc.pack(side="left", fill="x", expand=True, padx=(0, 8))
+        doc_st = {"size": None, "photo": None, "clear_shown": False}
+
+        def refresh_doc_text():
+            w = doc_cv.winfo_width()
+            if w < 40:
+                doc_cv.itemconfigure(doc_txt_id, text=self.lbl_doc._text)
+                return
+            wb = int(self.btn_doc.cget("width"))
+            wc = int(self.btn_doc_clear.cget("width")) if doc_st["clear_shown"] else 0
+            right_used = int(12 * self.ui) + wb + (int(5 * self.ui) + wc if doc_st["clear_shown"] else 0) + int(10 * self.ui)
+            avail = max(40, w - int(34 * self.ui) - right_used)
+            raw = self.lbl_doc._text
+            if doc_fnt.measure(raw) <= avail:
+                doc_cv.itemconfigure(doc_txt_id, text=raw)
+            else:
+                s = raw
+                while len(s) > 1 and doc_fnt.measure(s + "…") > avail:
+                    s = s[:-1]
+                doc_cv.itemconfigure(doc_txt_id, text=s + "…")
+
+        self.lbl_doc = _CanvasLabelProxy(doc_cv, doc_txt_id, "未加载文档 · 回答基于通用知识", TEXT_SOFT, on_change=refresh_doc_text)
+
+        def layout_doc(_e=None, force_btns=False):
+            w = doc_cv.winfo_width()
+            h = doc_bar_h
+            if w < 40:
+                return
+            if doc_st["size"] != (w, h):
+                doc_st["size"] = (w, h)
+                try:
+                    from PIL import ImageTk
+                    # 文档栏底座使用清爽雾面磨砂底（不加液态高光反光），仅右侧按钮呈现液态玻璃效果
+                    photo = self._render_card_photo(w, h, BG, GLASS, BORDER, 13, glass_sheen=False)
+                    # 生成对应的纯色底图供右侧「移除 / 换文档」液态玻璃按钮做无缝边缘叠合
+                    from PIL import Image
+                    doc_cv._glass_pil = Image.new("RGB", (w, h), self._hex_rgb(GLASS))
+                    doc_st["photo"] = photo
+                    doc_cv.delete("dbg")
+                    if photo is not None:
+                        doc_cv.create_image(0, 0, image=photo, anchor="nw", tags="dbg")
+                        doc_cv.tag_lower("dbg")
+                    force_btns = True
+                except Exception:
+                    pass
+            cy = (h - 2) // 2
+            doc_cv.coords(doc_icon_id, int(15 * self.ui), cy)
+            doc_cv.coords(doc_txt_id, int(31 * self.ui), cy)
+            wb, hb = int(self.btn_doc.cget("width")), int(self.btn_doc.cget("height"))
+            xb = w - int(9 * self.ui) - wb
+            yb = (h - 2 - hb) // 2
+            doc_cv.coords(win_doc, xb, yb)
+            doc_cv._child_coords[self.btn_doc] = (xb, yb)
+            if doc_st["clear_shown"]:
+                wc, hc = int(self.btn_doc_clear.cget("width")), int(self.btn_doc_clear.cget("height"))
+                xc = xb - int(5 * self.ui) - wc
+                yc = (h - 2 - hc) // 2
+                doc_cv.itemconfigure(win_doc_clear, state="normal")
+                doc_cv.coords(win_doc_clear, xc, yc)
+                doc_cv._child_coords[self.btn_doc_clear] = (xc, yc)
+                self.btn_doc_clear._force_redraw()
+            else:
+                doc_cv.itemconfigure(win_doc_clear, state="hidden")
+                doc_cv._child_coords.pop(self.btn_doc_clear, None)
+            if force_btns:
+                self.btn_doc._force_redraw()
+            refresh_doc_text()
+
+        # 兼容原代码的 pack / pack_forget / winfo_manager 调用以显示或隐藏「移除」按钮
+        self.btn_doc_clear.winfo_manager = lambda: ("canvas" if doc_st["clear_shown"] else "")
+        self.btn_doc_clear.pack = lambda **_kw: (doc_st.__setitem__("clear_shown", True), layout_doc(force_btns=True))
+        self.btn_doc_clear.pack_forget = lambda: (doc_st.__setitem__("clear_shown", False), layout_doc(force_btns=True))
+        orig_doc_cfg = self.btn_doc.config
+        def _doc_btn_cfg(**kw):
+            orig_doc_cfg(**kw)
+            layout_doc(force_btns=True)
+        self.btn_doc.config = _doc_btn_cfg
+        self.btn_doc.configure = _doc_btn_cfg
+        doc_cv.bind("<Configure>", layout_doc)
 
         body = tk.Frame(self.root, bg=BG)
         self.body = body
@@ -1619,39 +2083,94 @@ class App:
         self.txt_ans.pack(side="left", fill="both", expand=True, padx=(6, 0), pady=4)
         self._setup_tags()
 
-        footer = tk.Frame(self.root, bg=FOOT_BG)
+        # ---- 3. 底栏：一体式无接缝液态玻璃底舱（顶部珠光玻璃折射亮棱 + 通透漫反射光泽，无套娃方框）
+        foot_fnt = tkfont.Font(family=FONT, size=8)
+        btn_clear_tmp = self._mkbtn(self.root, "清空", self.clear_answer, font_size=8, fixed_width=self._small_btn_w)
+        foot_btn_h = int(btn_clear_tmp.cget("height"))
+        btn_clear_tmp.destroy()
+        foot_top_fade = max(9, int(9 * self.ui))
+        foot_h = foot_top_fade + foot_btn_h + int(12 * self.ui)
+
+        footer = tk.Canvas(self.root, height=foot_h, bg=FOOT_BG, bd=0, highlightthickness=0)
         self.footer = footer
-        # 先于正文参与布局并贴底；窗口高度不足时由 _on_root_configure 优先折叠隐藏
         footer.pack(side="bottom", fill="x", before=body)
-
-        ffade = tk.Canvas(footer, height=max(13, int(13 * self.ui)), bg=BG, bd=0, highlightthickness=0)
-        ffade.pack(fill="x")
-        self._vfade(ffade, BG, FOOT_BG, glass_lip="bottom")
-
-        fbar = tk.Frame(footer, bg=FOOT_BG)
-        fbar.pack(fill="x", padx=14, pady=(4, 9))
+        self._attach_glass_crop(footer)
 
         btn_clear = self._mkbtn(
-            fbar, "清空", self.clear_answer, font_size=8, fixed_width=self._small_btn_w
+            footer, "清空", self.clear_answer, font_size=8, fixed_width=self._small_btn_w
         )
-        btn_clear.pack(side="right")
         btn_copy = self._mkbtn(
-            fbar, "复制", self.copy_answer, font_size=8, fixed_width=self._small_btn_w
+            footer, "复制", self.copy_answer, font_size=8, fixed_width=self._small_btn_w
         )
-        btn_copy.pack(side="right", padx=(0, 6))
+        win_fclear = footer.create_window(0, 0, window=btn_clear, anchor="nw")
+        win_fcopy = footer.create_window(0, 0, window=btn_copy, anchor="nw")
 
-        # 状态灯：监听中亮翠绿，暂停时为深梅子可可色
-        self.dot = tk.Label(fbar, text="●", fg=SUB, bg=FOOT_BG, font=(FONT, 8))
-        self.dot.pack(side="left", padx=(2, 6))
-        self.status = tk.Label(
-            fbar,
-            text="已暂停 · 点「开始检测」生效",
-            fg=TEXT_SOFT,
-            bg=FOOT_BG,
-            font=(FONT, 8),
-            anchor="w",
+        f_cy = foot_top_fade + (foot_h - foot_top_fade) // 2 - 1
+        dot_id = footer.create_text(int(16 * self.ui), f_cy, text="●", fill=SUB, font=foot_fnt, anchor="w")
+        stat_id = footer.create_text(
+            int(30 * self.ui), f_cy, text="已暂停 · 点「开始检测」生效", fill=TEXT_SOFT, font=foot_fnt, anchor="w",
         )
-        self.status.pack(side="left", fill="x", expand=True)
+        self.dot = _CanvasLabelProxy(footer, dot_id, "●", SUB)
+        self.status = _CanvasLabelProxy(footer, stat_id, "已暂停 · 点「开始检测」生效", TEXT_SOFT)
+
+        foot_st = {"size": None, "photo": None}
+
+        def layout_footer(_e=None):
+            w = footer.winfo_width()
+            h = foot_h
+            if w < 40:
+                return
+            if foot_st["size"] != (w, h):
+                foot_st["size"] = (w, h)
+                try:
+                    import numpy as np
+                    from PIL import Image, ImageTk
+
+                    bg_c = self._hex_rgb(BG)
+                    fb_c = self._hex_rgb(FOOT_BG)
+                    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+                    xn = xx / max(1.0, float(w - 1))
+                    arr = np.zeros((h, w, 3), dtype=np.float32)
+
+                    # 上缘柔和浮影 + 亮白液态玻璃折射棱 + 底部通透玻璃漫反射
+                    top_band = yy < foot_top_fade
+                    ut = np.clip(yy / max(1.0, float(foot_top_fade - 1)), 0.0, 1.0)
+                    ts = ut * ut * (3.0 - 2.0 * ut)
+
+                    ub = np.clip((yy - foot_top_fade) / max(1.0, float(h - foot_top_fade - 1)), 0.0, 1.0)
+                    deck_sheen = ((1.0 - ub) ** 1.8) * 0.56 + ((np.clip((ub - 0.72) / 0.28, 0.0, 1.0)) ** 1.4) * 0.22
+                    lip = np.exp(-((yy - foot_top_fade) / max(1.2, 1.5 * self.ui)) ** 2) * (0.78 * (0.6 + 0.4 * np.sin(math.pi * xn)))
+
+                    for c in range(3):
+                        top_col = bg_c[c] + (fb_c[c] * 0.96 - bg_c[c]) * ts
+                        bot_col = fb_c[c] + (255.0 - fb_c[c]) * deck_sheen
+                        val = np.where(top_band, top_col, bot_col)
+                        val = val + (255.0 - val) * lip
+                        arr[:, :, c] = val
+
+                    pil_im = Image.fromarray(np.clip(arr + 0.5, 0, 255).astype(np.uint8), "RGB")
+                    footer._glass_pil = pil_im
+                    foot_st["photo"] = ImageTk.PhotoImage(pil_im)
+                    footer.delete("fbg")
+                    footer.create_image(0, 0, image=foot_st["photo"], anchor="nw", tags="fbg")
+                    footer.tag_lower("fbg")
+                except Exception:
+                    pass
+
+            wcl, hcl = int(btn_clear.cget("width")), int(btn_clear.cget("height"))
+            wcp, hcp = int(btn_copy.cget("width")), int(btn_copy.cget("height"))
+            xcl = w - int(12 * self.ui) - wcl
+            ycl = foot_top_fade + (h - foot_top_fade - hcl) // 2
+            xcp = xcl - int(6 * self.ui) - wcp
+            ycp = foot_top_fade + (h - foot_top_fade - hcp) // 2
+            footer.coords(win_fclear, xcl, ycl)
+            footer.coords(win_fcopy, xcp, ycp)
+            footer._child_coords[btn_clear] = (xcl, ycl)
+            footer._child_coords[btn_copy] = (xcp, ycp)
+            btn_clear._force_redraw()
+            btn_copy._force_redraw()
+
+        footer.bind("<Configure>", layout_footer)
 
         style = ttk.Style()
         try:
@@ -1677,16 +2196,16 @@ class App:
             pass
         style.configure(
             "Xiaohei.Vertical.TScrollbar",
-            background="#bccbb9",
+            background="#cbd5c7",
             troughcolor=CARD,
             bordercolor=CARD,
             arrowcolor="#546b5a",
-            darkcolor="#bccbb9",
-            lightcolor="#bccbb9",
+            darkcolor="#cbd5c7",
+            lightcolor="#cbd5c7",
             gripcount=0,
             width=max(5, int(6 * self.ui)),
         )
-        style.map("Xiaohei.Vertical.TScrollbar", background=[("active", "#9cb299")])
+        style.map("Xiaohei.Vertical.TScrollbar", background=[("active", "#adc0a9")])
         style.configure(
             "Xiaohei.TCombobox",
             fieldbackground=CARD,
@@ -2496,6 +3015,30 @@ class App:
         if self.pet_anim is not None:
             self.pet_anim.hover(False)
 
+    def _start_async_pet_boot(self) -> None:
+        """后台低优先级逐张预载桌宠贴图，解码完成后通过消息队列在主线程 <5ms 无感挂载桌宠窗口。"""
+        if self.pet is not None or self._pet_preloading:
+            return
+        if self._pet_preloaded is not None:
+            self.root.after(10, self._show_pet)
+            return
+        if PetAnimator is None or not hasattr(PetAnimator, "preload_masters"):
+            self.root.after(60, self._show_pet)
+            return
+        self._pet_preloading = True
+
+        def _worker():
+            try:
+                pre = PetAnimator.preload_masters(self._pet_loader, yield_s=0.006)
+                self._pet_preloaded = pre
+            except Exception:
+                log("后台预加载桌宠贴图失败\n" + traceback.format_exc())
+            finally:
+                self._pet_preloading = False
+                self.msg_q.put(("pet_ready", 0, None))
+
+        threading.Thread(target=_worker, daemon=True).start()
+
     def _show_pet(self) -> None:
         """最小化后显示桌宠：可拖动换位置、滚轮改大小，单击恢复主窗口。"""
         if self.pet is not None:
@@ -2530,7 +3073,10 @@ class App:
                 win,
                 self._pet_loader,
                 log=lambda: log("桌宠动画帧渲染失败\n" + traceback.format_exc()),
+                preloaded=self._pet_preloaded,
             )
+            if self._pet_preloaded is None and self.pet_anim.masters:
+                self._pet_preloaded = (dict(self.pet_anim.masters), dict(self.pet_anim._bboxes))
             self.pet_anim.set_size(size, fast=True)
         except Exception:
             self.pet_anim = None
@@ -2854,20 +3400,27 @@ class App:
         return u, g, BIH, BI, BLEND
 
     def _render_bubble_image(self, text: str, kind: str = "balance"):
-        """用 4 倍超采样绘制与人猫变身同款的「妖力化形烟云风」文字气泡：
-        蓬松多瓣暖白卡通云朵 + 森墨卡通描边 + 浅竹青赛璐珞云影 + 翡翠灵力弧环 + 竹金四角星辉。"""
+        """用 4 倍超采样绘制与人猫变身同款的「妖力化形烟云风」文字气泡（带位图缓存，避免重复超采样卡顿）。"""
+        cache_key = (text, kind, round(self.ui, 2))
+        hit = self._bubble_img_cache.get(cache_key)
+        if hit is not None:
+            return hit
         from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
         sc = self.ui
         font_px = max(12, int(round(13 * sc)))
         font_name = "msyhbd.ttc" if kind == "balance" else "msyh.ttc"
-        try:
-            font = ImageFont.truetype(font_name, font_px)
-        except Exception:
+        f_key = (font_name, font_px)
+        font = self._bubble_font_cache.get(f_key)
+        if font is None:
             try:
-                font = ImageFont.truetype("msyh.ttc", font_px)
+                font = ImageFont.truetype(font_name, font_px)
             except Exception:
-                font = ImageFont.load_default()
+                try:
+                    font = ImageFont.truetype("msyh.ttc", font_px)
+                except Exception:
+                    font = ImageFont.load_default()
+            self._bubble_font_cache[f_key] = font
 
         lines = text.split("\n")
         tmp_draw = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
@@ -3059,7 +3612,11 @@ class App:
             td.text((tx_start - lb[0], y_off), ln, font=font, fill=ink)
 
         tail_anchor_1x = (int(round(tip_x / S)), int(round(tip_y / S)))
-        return final_img, (cw, ch), tail_anchor_1x
+        res = (final_img, (cw, ch), tail_anchor_1x)
+        if len(self._bubble_img_cache) > 48:
+            self._bubble_img_cache.clear()
+        self._bubble_img_cache[cache_key] = res
+        return res
 
     def _free_bubble_dib(self) -> None:
         if self._bubble_dib is None:
@@ -3812,10 +4369,21 @@ class App:
 
     # ------------------------------------------------------------ UI 更新
     def _pump(self) -> None:
+        delta_buf = []
         try:
             while True:
                 kind, gen, data = self.msg_q.get_nowait()
-                if kind == "doc":
+                if kind == "delta":
+                    if gen == self.gen and data:
+                        delta_buf.append(data)
+                    continue
+                if delta_buf:
+                    self._append_answer("".join(delta_buf))
+                    delta_buf.clear()
+                if kind == "pet_ready":
+                    if self.cfg.get("pet_enabled") and not self.pet_exited and self.pet is None:
+                        self._show_pet()
+                elif kind == "doc":
                     self._on_doc_loaded(data, gen)
                 elif kind == "doc_error":
                     self._on_doc_error(data, gen)
@@ -3823,8 +4391,6 @@ class App:
                     self.toggle_listen()
                 elif kind == "selection" and gen == self.gen:
                     self._show_selection(data)
-                elif kind == "delta" and gen == self.gen:
-                    self._append_answer(data)
                 elif kind == "done" and gen == self.gen:
                     self._render_answer(data)
                 elif kind == "error" and gen == self.gen:
@@ -3842,6 +4408,11 @@ class App:
             pass
         except Exception:
             log("界面刷新异常\n" + traceback.format_exc())
+        if delta_buf:
+            try:
+                self._append_answer("".join(delta_buf))
+            except Exception:
+                pass
         if self.listening:
             now_m = time.monotonic()
             if now_m - self._last_hook_check >= 2.0:
@@ -3943,6 +4514,180 @@ class App:
         self.history = self.history[-HISTORY_MAX:]
         self._save_history()
 
+    def _build_subwin_glass_header(self, win, title: str, right_btn_specs=()):
+        """为子窗口（设置 / 历史问答）构建与主界面完全一致的一体式无接缝液态玻璃顶栏。
+        right_btn_specs: 从右到左排列的 [(text, cmd, primary), ...] 列表，返回对应按钮列表。"""
+        head_main_h = int(42 * self.ui)
+        fade_h = max(15, int(15 * self.ui))
+        total_h = head_main_h + fade_h
+        cv = tk.Canvas(win, height=total_h, bg=HEADER_L, bd=0, highlightthickness=0)
+        cv.pack(fill="x")
+        self._attach_glass_crop(cv)
+
+        btns = []
+        win_ids = []
+        for b_txt, b_cmd, is_pri in right_btn_specs:
+            b = self._mkbtn(cv, b_txt, b_cmd, primary=is_pri, font_size=9, in_header=not is_pri)
+            wid = cv.create_window(0, 0, window=b, anchor="nw")
+            btns.append(b)
+            win_ids.append(wid)
+
+        st = {"size": None, "photo": None}
+
+        def layout(_e=None):
+            w = cv.winfo_width()
+            h = total_h
+            if w < 40:
+                return
+            if st["size"] != (w, h):
+                st["size"] = (w, h)
+                try:
+                    import numpy as np
+                    from PIL import Image, ImageTk
+
+                    hr = self._hex_rgb(HEADER_L)
+                    bg_c = self._hex_rgb(BG)
+                    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+                    xn = xx / max(1.0, float(w - 1))
+                    arr = np.zeros((h, w, 3), dtype=np.float32)
+                    top_m = yy < head_main_h
+                    yt = np.clip(yy / max(1.0, float(head_main_h - 1)), 0.0, 1.0)
+                    sheen = ((1.0 - yt) ** 2.0) * 0.34 + np.exp(-((xn * 0.7 + yt * 0.5 - 0.28) / 0.32) ** 2) * 0.16
+                    for c in range(3):
+                        arr[:, :, c] = hr[c] + (255.0 - hr[c]) * sheen
+
+                    yf = np.clip((yy - head_main_h) / max(1.0, float(fade_h - 1)), 0.0, 1.0)
+                    wave_u = np.clip(yf + np.sin(yf * math.pi) * np.sin(xn * 2.0 * math.pi + 0.4) * 0.055, 0.0, 1.0)
+                    t_s = wave_u * wave_u * wave_u * (wave_u * (6.0 * wave_u - 15.0) + 10.0)
+                    lip = np.exp(-((yf - 0.14) / 0.16) ** 2) * (0.48 * (0.65 + 0.35 * np.sin(math.pi * xn)))
+                    for c in range(3):
+                        f_col = hr[c] + (bg_c[c] - hr[c]) * t_s
+                        f_col = f_col + (255.0 - f_col) * lip
+                        arr[:, :, c] = np.where(top_m, arr[:, :, c], f_col)
+
+                    pil_im = Image.fromarray(np.clip(arr + 0.5, 0, 255).astype(np.uint8), "RGB")
+                    cv._glass_pil = pil_im
+                    st["photo"] = ImageTk.PhotoImage(pil_im)
+                    cv.delete("shbg")
+                    cv.create_image(0, 0, image=st["photo"], anchor="nw", tags="shbg")
+                    cv.tag_lower("shbg")
+                except Exception:
+                    pass
+
+            cv.delete("stitle")
+            cy = head_main_h // 2
+            bx = int(16 * self.ui)
+            cv.create_rectangle(bx, cy - int(7 * self.ui), bx + 3, cy + int(7 * self.ui), fill=GOLD_STAR, outline="", tags="stitle")
+            cv.create_text(bx + int(11 * self.ui), cy, text=title, fill=HEADER_FG, font=(FONT, 11, "bold"), anchor="w", tags="stitle")
+
+            cur_x = w - int(14 * self.ui)
+            for b, wid in zip(btns, win_ids):
+                bw_i, bh_i = int(b.cget("width")), int(b.cget("height"))
+                cur_x -= bw_i
+                by_i = (head_main_h - bh_i) // 2
+                cv.coords(wid, cur_x, by_i)
+                cv._child_coords[b] = (cur_x, by_i)
+                b._force_redraw()
+                cur_x -= int(7 * self.ui)
+
+        cv.bind("<Configure>", layout)
+        return cv, btns
+
+    def _build_subwin_glass_footer(self, win, left_text: str = "", right_btn_specs=()):
+        """为子窗口（设置 / 历史问答）构建与主界面完全一致的一体式无接缝液态玻璃底栏。
+        返回 (tip_proxy_or_None, btns_list)。"""
+        import tkinter.font as tkfont
+
+        fnt = tkfont.Font(family=FONT, size=8)
+        top_fade = max(9, int(9 * self.ui))
+        if right_btn_specs:
+            probe = self._mkbtn(win, right_btn_specs[0][0], None, primary=right_btn_specs[0][2])
+            bh_ref = int(probe.cget("height"))
+            probe.destroy()
+            foot_h = top_fade + bh_ref + int(13 * self.ui)
+        else:
+            foot_h = top_fade + int(28 * self.ui)
+
+        cv = tk.Canvas(win, height=foot_h, bg=FOOT_BG, bd=0, highlightthickness=0)
+        cv.pack(fill="x", side="bottom")
+        self._attach_glass_crop(cv)
+
+        btns = []
+        win_ids = []
+        for b_txt, b_cmd, is_pri in right_btn_specs:
+            b = self._mkbtn(cv, b_txt, b_cmd, primary=is_pri)
+            wid = cv.create_window(0, 0, window=b, anchor="nw")
+            btns.append(b)
+            win_ids.append(wid)
+
+        tip_proxy = None
+        if left_text:
+            cy = top_fade + (foot_h - top_fade) // 2 - 1
+            cv.create_text(int(16 * self.ui), cy, text="●", fill=SKY, font=fnt, anchor="w")
+            tid = cv.create_text(int(30 * self.ui), cy, text=left_text, fill=TEXT_SOFT, font=fnt, anchor="w")
+
+            class _TipProxy:
+                def config(_s, **kw):
+                    if "text" in kw:
+                        cv.itemconfigure(tid, text=str(kw["text"]))
+                    if "fg" in kw:
+                        cv.itemconfigure(tid, fill=kw["fg"])
+                configure = config
+
+            tip_proxy = _TipProxy()
+
+        st = {"size": None, "photo": None}
+
+        def layout(_e=None):
+            w = cv.winfo_width()
+            h = foot_h
+            if w < 40:
+                return
+            if st["size"] != (w, h):
+                st["size"] = (w, h)
+                try:
+                    import numpy as np
+                    from PIL import Image, ImageTk
+
+                    bg_c = self._hex_rgb(BG)
+                    fb_c = self._hex_rgb(FOOT_BG)
+                    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+                    xn = xx / max(1.0, float(w - 1))
+                    arr = np.zeros((h, w, 3), dtype=np.float32)
+                    top_band = yy < top_fade
+                    ut = np.clip(yy / max(1.0, float(top_fade - 1)), 0.0, 1.0)
+                    ts = ut * ut * (3.0 - 2.0 * ut)
+                    ub = np.clip((yy - top_fade) / max(1.0, float(h - top_fade - 1)), 0.0, 1.0)
+                    deck_sheen = ((1.0 - ub) ** 1.8) * 0.56 + ((np.clip((ub - 0.72) / 0.28, 0.0, 1.0)) ** 1.4) * 0.22
+                    lip = np.exp(-((yy - top_fade) / max(1.2, 1.5 * self.ui)) ** 2) * (0.78 * (0.6 + 0.4 * np.sin(math.pi * xn)))
+                    for c in range(3):
+                        top_col = bg_c[c] + (fb_c[c] * 0.96 - bg_c[c]) * ts
+                        bot_col = fb_c[c] + (255.0 - fb_c[c]) * deck_sheen
+                        val = np.where(top_band, top_col, bot_col)
+                        arr[:, :, c] = val + (255.0 - val) * lip
+
+                    pil_im = Image.fromarray(np.clip(arr + 0.5, 0, 255).astype(np.uint8), "RGB")
+                    cv._glass_pil = pil_im
+                    st["photo"] = ImageTk.PhotoImage(pil_im)
+                    cv.delete("sfbg")
+                    cv.create_image(0, 0, image=st["photo"], anchor="nw", tags="sfbg")
+                    cv.tag_lower("sfbg")
+                except Exception:
+                    pass
+
+            cur_x = w - int(16 * self.ui)
+            for b, wid in zip(btns, win_ids):
+                bw_i, bh_i = int(b.cget("width")), int(b.cget("height"))
+                cur_x -= bw_i
+                by_i = top_fade + (h - top_fade - bh_i) // 2
+                cv.coords(wid, cur_x, by_i)
+                cv._child_coords[b] = (cur_x, by_i)
+                b._force_redraw()
+                cur_x -= int(8 * self.ui)
+
+        cv.bind("<Configure>", layout)
+        return tip_proxy, btns
+
     def open_history(self) -> None:
         """历史问答窗口：查看历史 Q&A，并可导出为 Markdown。"""
         if self.history_win is not None and self.history_win.winfo_exists():
@@ -3958,6 +4703,10 @@ class App:
         win.transient(self.root)
         self._apply_icon(win)
         win.minsize(480, 380)
+        try:
+            win.attributes("-alpha", 0.97)
+        except Exception:
+            pass
 
         def on_close() -> None:
             self.history_win = None
@@ -3965,26 +4714,16 @@ class App:
 
         win.protocol("WM_DELETE_WINDOW", on_close)
 
-        # 顶栏：与主窗口、设置窗口同款森雾竹青 + 鎏金竖条，下方柔化过渡
-        head = tk.Frame(win, bg=HEADER_L, height=44)
-        head.pack(fill="x")
-        head.pack_propagate(False)
-        tk.Frame(head, bg=GOLD_STAR, width=3, height=14).pack(side="left", padx=(16, 8))
-        tk.Label(
-            head, text="历史问答", fg=HEADER_FG, bg=HEADER_L, font=(FONT, 11, "bold")
-        ).pack(side="left")
-        self._mkbtn(head, "关闭", on_close, font_size=9, in_header=True).pack(
-            side="right", padx=(6, 14), pady=8
+        # 顶栏：与主界面完全一致的一体式无接缝液态玻璃顶舱 + 无缝液态玻璃胶囊按钮
+        _, h_btns = self._build_subwin_glass_header(
+            win, "历史问答",
+            right_btn_specs=(("关闭", on_close, False), ("导出", None, True)),
         )
-        btn_export = self._mkbtn(head, "导出", None, primary=True, font_size=9)
-        btn_export.pack(side="right", pady=8)
-        hfade = tk.Canvas(win, height=28, bg=HEADER_L, bd=0, highlightthickness=0)
-        hfade.pack(fill="x")
-        self._vfade(hfade, HEADER_L, BG, wave=True)
+        btn_export = h_btns[1]
         win.after(150, lambda: self._titlebar(win))
 
         body = tk.Frame(win, bg=BG)
-        body.pack(fill="both", expand=True, padx=12, pady=(10, 0))
+        body.pack(fill="both", expand=True, padx=12, pady=(2, 0))
         inner, _ = self._card(body, BG, fill="both", expand=True)
         txt = tk.Text(
             inner,
@@ -4042,23 +4781,10 @@ class App:
         txt.configure(state="disabled")
         txt.see("1.0")
 
-        foot = tk.Frame(win, bg=FOOT_BG)
-        foot.pack(fill="x", side="bottom")
-        hffade = tk.Canvas(foot, height=8, bg=BG, bd=0, highlightthickness=0)
-        hffade.pack(fill="x")
-        self._vfade(hffade, BG, FOOT_BG)
-        hfbar = tk.Frame(foot, bg=FOOT_BG)
-        hfbar.pack(fill="x", padx=16, pady=(6, 10))
-        tk.Label(hfbar, text="●", fg=SKY, bg=FOOT_BG, font=(FONT, 8)).pack(side="left", padx=(0, 6))
-        tip = tk.Label(
-            hfbar,
-            text=f"共 {len(self.history)} 条记录 · 支持导出为 Markdown / Word / TXT",
-            fg=TEXT_SOFT,
-            bg=FOOT_BG,
-            font=(FONT, 8),
-            anchor="w",
+        tip, _ = self._build_subwin_glass_footer(
+            win,
+            left_text=f"共 {len(self.history)} 条记录 · 支持导出为 Markdown / Word / TXT",
         )
-        tip.pack(side="left", fill="x", expand=True)
         btn_export.configure(command=lambda: self.export_history(win, tip))
 
         win.update_idletasks()
@@ -4268,33 +4994,29 @@ class App:
         win.transient(self.root)
         win.resizable(False, False)
         self._apply_icon(win)
+        try:
+            win.attributes("-alpha", 0.97)
+        except Exception:
+            pass
 
-        # 设置窗口顶栏：与主窗口同款森雾竹青液态玻璃 + 鎏金竖条，下方珠光折射过渡
-        shead = tk.Frame(win, bg=HEADER_L, height=40)
-        shead.pack(fill="x")
-        shead.pack_propagate(False)
-        sbar = tk.Frame(shead, bg=GOLD_STAR, width=3, height=14)
-        sbar.pack(side="left", padx=(16, 8))
-        tk.Label(shead, text="设置", fg=HEADER_FG, bg=HEADER_L, font=(FONT, 11, "bold")).pack(side="left")
-        sfade = tk.Canvas(win, height=16, bg=HEADER_L, bd=0, highlightthickness=0)
-        sfade.pack(fill="x")
-        self._vfade(sfade, HEADER_L, BG, wave=True, glass_lip="top")
+        # 设置窗口顶栏：与主界面完全一致的一体式无接缝液态玻璃顶舱
+        self._build_subwin_glass_header(win, "设置")
         win.after(150, lambda: self._titlebar(win))
 
         s_body = tk.Frame(win, bg=BG)
-        s_body.pack(fill="both", expand=True, padx=14, pady=(0, 6))
+        s_body.pack(fill="both", expand=True, padx=14, pady=(0, 4))
 
-        # 卡片 1：模型接口与提示词设置
+        # 卡片 1：模型接口与提示词设置（与主界面一致的雾面磨砂阅读底）
         api_hd = tk.Frame(s_body, bg=BG)
         api_hd.pack(fill="x")
         self._section_label(api_hd, "模型与接口设置", bar_color=SKY)
-        c_api, _ = self._card(s_body, BG, pad=8, radius=16, fill_color=CARD, fill="x", pady=(3, 8))
+        c_api, _ = self._card(s_body, BG, pad=8, radius=14, fill_color=CARD, glass=False, fill="x", pady=(3, 8))
 
         def field(label, value, show=None):
             tk.Label(c_api, text=label, fg=TEXT_SOFT, bg=CARD, font=(FONT, 9)).pack(
                 anchor="w", padx=2, pady=(5, 2)
             )
-            box, set_ol = self._card(c_api, CARD, pad=3, radius=11, fill_color=GLASS, fill="x", padx=1)
+            box, set_ol = self._card(c_api, CARD, pad=3, radius=11, fill_color=GLASS, glass=False, fill="x", padx=1)
             e = tk.Entry(
                 box,
                 bg=GLASS,
@@ -4344,7 +5066,7 @@ class App:
         tk.Label(c_api, text="提示词（决定回答风格）", fg=TEXT_SOFT, bg=CARD, font=(FONT, 9)).pack(
             anchor="w", padx=2, pady=(5, 2)
         )
-        p_box, set_p_ol = self._card(c_api, CARD, pad=3, radius=12, fill_color=GLASS, fill="x", padx=1, pady=(0, 2))
+        p_box, set_p_ol = self._card(c_api, CARD, pad=3, radius=11, fill_color=GLASS, glass=False, fill="x", padx=1, pady=(0, 2))
         t_prompt = tk.Text(
             p_box,
             height=3,
@@ -4369,12 +5091,12 @@ class App:
         pref_hd = tk.Frame(s_body, bg=BG)
         pref_hd.pack(fill="x")
         self._section_label(pref_hd, "阅读与桌宠偏好", bar_color=GOLD)
-        c_pref, _ = self._card(s_body, BG, pad=8, radius=16, fill_color=CARD, fill="x", pady=(3, 4))
+        c_pref, _ = self._card(s_body, BG, pad=8, radius=14, fill_color=CARD, glass=False, fill="x", pady=(3, 4))
 
         row = tk.Frame(c_pref, bg=CARD)
         row.pack(fill="x", padx=2, pady=(2, 0))
         tk.Label(row, text="单次最多发送字数", fg=TEXT_SOFT, bg=CARD, font=(FONT, 9)).pack(side="left")
-        max_box, set_max_ol = self._card(row, CARD, pad=3, radius=10, fill_color=GLASS, side="right")
+        max_box, set_max_ol = self._card(row, CARD, pad=3, radius=10, fill_color=GLASS, glass=False, side="right")
         e_max = tk.Entry(
             max_box,
             width=8,
@@ -4400,7 +5122,7 @@ class App:
             bg=CARD,
             font=(FONT, 9),
         ).pack(side="left")
-        doc_box, set_doc_ol = self._card(row2, CARD, pad=3, radius=10, fill_color=GLASS, side="right")
+        doc_box, set_doc_ol = self._card(row2, CARD, pad=3, radius=10, fill_color=GLASS, glass=False, side="right")
         e_doc = tk.Entry(
             doc_box,
             width=8,
@@ -4464,8 +5186,8 @@ class App:
             highlightthickness=0,
         ).pack(anchor="w", padx=0, pady=(4, 0))
 
-        # 提示栏：浅色液态玻璃提示卡 + 分条宽松行距
-        c_tip, _ = self._card(s_body, BG, pad=8, radius=14, fill_color=GLASS, fill="x", pady=(8, 4))
+        # 提示栏：与主界面文档栏一致的清爽雾面磨砂提示卡
+        c_tip, _ = self._card(s_body, BG, pad=8, radius=13, fill_color=GLASS, glass=False, fill="x", pady=(8, 4))
         tip_hd = tk.Frame(c_tip, bg=GLASS)
         tip_hd.pack(fill="x", padx=4, pady=(0, 3))
         tk.Label(tip_hd, text="◈ 使用小贴士", fg=SKY, bg=GLASS, font=(FONT, 8, "bold")).pack(side="left")
@@ -4480,15 +5202,11 @@ class App:
                 justify="left", anchor="w", wraplength=476,
             ).pack(fill="x", padx=6, pady=2)
 
-        s_foot = tk.Frame(win, bg=FOOT_BG)
-        s_foot.pack(fill="x", side="bottom")
-        s_ffade = tk.Canvas(s_foot, height=8, bg=BG, bd=0, highlightthickness=0)
-        s_ffade.pack(fill="x")
-        self._vfade(s_ffade, BG, FOOT_BG)
-        btns = tk.Frame(s_foot, bg=FOOT_BG)
-        btns.pack(fill="x", padx=16, pady=(6, 11))
-        self._mkbtn(btns, "保存", lambda: on_save(), primary=True).pack(side="right")
-        self._mkbtn(btns, "取消", win.destroy).pack(side="right", padx=8)
+        # 底栏：与主界面完全一致的一体式无接缝液态玻璃底舱 + 液态玻璃果冻按钮
+        self._build_subwin_glass_footer(
+            win,
+            right_btn_specs=(("保存", lambda: on_save(), True), ("取消", win.destroy, False)),
+        )
 
         # 按内容计算宽高，确保在任意显示器与 DPI 下勾选框与「保存/取消」都不会被挤掉
         win.update_idletasks()

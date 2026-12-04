@@ -5,7 +5,7 @@ a = Analysis(
     ['select_ai.py'],
     pathex=[],
     binaries=[],
-    datas=[('app.ico', '.'), ('app_mag_v112.ico', '.'), ('app_mascot.png', '.'), ('pet', 'pet')],
+    datas=[('app.ico', '.'), ('app_mag_v114.ico', '.'), ('app_mascot.png', '.'), ('pet', 'pet')],
     hiddenimports=['pynput.keyboard._win32', 'pynput.mouse._win32'],
     hookspath=[],
     hooksconfig={},
@@ -32,7 +32,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['app_mag_v112.ico'],
+    icon=['app_mag_v114.ico'],
 )
 coll = COLLECT(
     exe,

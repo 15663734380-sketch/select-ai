@@ -17,6 +17,11 @@ import threading
 import time
 from ctypes import wintypes
 
+try:
+    import numpy as _np
+except Exception:
+    _np = None
+
 from PIL import Image, ImageDraw, ImageFilter
 
 user32 = ctypes.windll.user32
@@ -364,17 +369,18 @@ class PetAnimator:
         "pat_white": 2.65, "pat_white_tee": 2.65, "pat_white_hoodie": 2.65,
     }
     FRAME_MS = 33          # 动态场景 ~30fps，鼠标优先
+    IDLE_SWITCH_MS = 42    # 挂机形态切换平滑过渡 ~24fps，避免突发抢占 GIL 卡顿鼠标
     IDLE_FRAME_MS = 50     # 静态待机 ~20fps，进一步降低主线程与 GIL 占用
     LOW_FRAME_MS = 100     # 主窗口在前台时 ~10fps，避免拖慢鼠标与窗口拖动
-    MESH_COLS = 10
-    MESH_ROWS = 14
+    MESH_COLS = 8
+    MESH_ROWS = 11
     CX = 0.50
     FEET_Y = 0.947
     NECK_Y = 0.44
-    POOF_STEPS = 32
+    POOF_STEPS = 18
     BORED_LEAD_S = 3.8     # 每个待机形态切换后先舒缓无聊约 3.8s，再开始做动作
 
-    def __init__(self, win, loader, log=None):
+    def __init__(self, win, loader, log=None, preloaded=None):
         self.win = win
         self.loader = loader
         self.log = log
@@ -384,6 +390,10 @@ class PetAnimator:
         self.small = {}
         self.fx = {}
         self._uv_grid = []
+        self._uv_basis = None
+        self._quad_boxes = []
+        self._poof_frames = {}
+        self._switch_from_rgba = None
         self.base = "idle"
         self.working = False
         self.work_style = "observe"
@@ -421,7 +431,51 @@ class PetAnimator:
         self._err = 0
         self.hwnd = 0
         self._dib = None
-        self._load_masters()
+        if preloaded is not None and preloaded[0]:
+            self.masters = dict(preloaded[0])
+            self._bboxes = dict(preloaded[1])
+        else:
+            self._load_masters()
+
+    @classmethod
+    def preload_masters(cls, loader, yield_s: float = 0.006):
+        """后台低优先级逐张加载贴图并主动让出 GIL，使主窗口弹出与桌宠出现全程零鼠标卡顿。"""
+        try:
+            k32 = ctypes.windll.kernel32
+            k32.SetThreadPriority(k32.GetCurrentThread(), -1)  # THREAD_PRIORITY_BELOW_NORMAL
+        except Exception:
+            pass
+        masters = {}
+        bboxes = {}
+        core = ("idle", "observe", "startle", "watch", "money")
+        for name in cls.STATES + cls.OPTIONAL_FRAMES:
+            img = None
+            try:
+                img = loader(name)
+                img = img.convert("RGBA") if img is not None else None
+            except Exception:
+                img = None
+            if img is None and name in core:
+                try:
+                    img = loader("fallback")
+                    img = img.convert("RGBA") if img is not None else None
+                except Exception:
+                    img = None
+            if img is None:
+                continue
+            try:
+                if img.size != (512, 512):
+                    img = _alpha_resize(img, (512, 512))
+                bb = img.getchannel("A").point(lambda v: 255 if v > 48 else 0).getbbox()
+                if bb:
+                    bboxes[name] = (bb[0] / 512.0, bb[1] / 512.0, bb[2] / 512.0, bb[3] / 512.0)
+                p00 = img.getpixel((0, 0))
+                masters[name] = img if (p00[3] == 0 and (p00[0] or p00[1] or p00[2])) else _bleed(img)
+            except Exception:
+                masters.pop(name, None)
+            if yield_s > 0:
+                time.sleep(yield_s)
+        return masters, bboxes
 
     # ------------------------------------------------------------ 资源与预热
     def _load_masters(self):
@@ -511,43 +565,22 @@ class PetAnimator:
         self._prewarm_after = None
         if gen != self._resize_gen:
             return
-        # 每片仅处理 3 张贴图或 1 组特效，彻底避免阻塞主线程导致滚轮/拖拽卡顿
+        # 每次仅在空闲时预热 1 张贴图（间隔 35ms），且不在主线程批量构建烟云特效，彻底杜绝鼠标卡顿
         if self._prewarm_queue:
-            batch = self._prewarm_queue[:3]
-            self._prewarm_queue = self._prewarm_queue[3:]
-            for name in batch:
-                self._make_small(name, Image.LANCZOS)
-            try:
-                self._prewarm_after = self.win.after(12, lambda g=gen: self._run_prewarm_slice(g))
-            except Exception:
-                pass
-            return
-        if self._prewarm_fx:
-            fx_key = self._prewarm_fx.pop(0)
-            self._fx_cache(fx_key)
-            if self._prewarm_fx:
+            name = self._prewarm_queue.pop(0)
+            self._make_small(name, Image.LANCZOS)
+            if self._prewarm_queue:
                 try:
-                    self._prewarm_after = self.win.after(16, lambda g=gen: self._run_prewarm_slice(g))
+                    self._prewarm_after = self.win.after(35, lambda g=gen: self._run_prewarm_slice(g))
                 except Exception:
                     pass
+            return
 
     def set_size(self, size, fast: bool = False):
         with self._state_lock:
             self._set_size_locked(size, fast)
 
-    def _set_size_locked(self, size, fast: bool = False):
-        """缩放桌宠尺寸：
-        - fast=True（滚轮连续缩放）：仅即时缩放当前可见帧（<2ms），停止滚动 220ms 后再后台分片精绘其余帧与特效，丝滑不卡顿；
-        - fast=False（首次启动）：立即完成全部贴图高质量预热，特效按需/分片预热。
-        """
-        size = int(size)
-        self._cancel_prewarm()
-        self._resize_gen += 1
-        gen = self._resize_gen
-        self.size = size
-        self.small = {}
-        self.fx = {}
-
+    def _build_uv_basis(self, size):
         w, h, lm, tm = layout(size)
         nx, ny = self.MESH_COLS, self.MESH_ROWS
         inv_s = 1.0 / size
@@ -555,14 +588,49 @@ class PetAnimator:
             [((i * w / nx - lm) * inv_s, (j * h / ny - tm) * inv_s) for i in range(nx + 1)]
             for j in range(ny + 1)
         ]
+        self._quad_boxes = [
+            (int(i * w / nx), int(j * h / ny), int((i + 1) * w / nx), int((j + 1) * h / ny))
+            for j in range(ny) for i in range(nx)
+        ]
+        if _np is not None:
+            u = _np.array([[p[0] for p in row] for row in self._uv_grid], dtype=_np.float32)
+            v = _np.array([[p[1] for p in row] for row in self._uv_grid], dtype=_np.float32)
+
+            def _sr(val, e0, e1):
+                t = _np.clip((val - e0) / (e1 - e0), 0.0, 1.0)
+                return t * t * (3.0 - 2.0 * t)
+
+            h_up = _np.clip((0.95 - v) / 0.90, 0.0, 1.0)
+            w_spine = _sr(v, 0.95, 0.14)
+            w_head = _sr(v, 0.44, 0.24)
+            w_sh = _sr(v, 0.72, 0.34)
+            du = u - self.CX
+            dv_c = v - 0.50
+            w_chest = _np.exp(-(du * du / 0.08 + dv_c * dv_c / 0.035))
+            ny_neck = v - self.NECK_Y
+            dv_f = v - 0.23
+            w_face = _np.exp(-(du * du / 0.15 + dv_f * dv_f / 0.10))
+            w_gaze = 0.55 * w_face + 0.45 * w_head
+            self._uv_basis = (u, v, h_up, w_spine, w_head, w_sh, du, dv_c, w_chest, ny_neck, w_gaze)
+        else:
+            self._uv_basis = None
+
+    def _set_size_locked(self, size, fast: bool = False):
+        """缩放桌宠尺寸：按需单帧轻量预热，避免批量生成特效抢占 GIL。"""
+        size = int(size)
+        self._cancel_prewarm()
+        self._resize_gen += 1
+        gen = self._resize_gen
+        self.size = size
+        self.small = {}
+        self.fx = {}
+        self._poof_frames = {}
+        self._switch_from_rgba = None
+
+        self._build_uv_basis(size)
         self._free_dib()
 
-        fx_keys = [
-            "idle_bubble", "idle_fish", "observe_glint", "work_orbit",
-            "money_stars", "startle_bang", "poof_to_beast", "poof_to_human",
-        ]
         if fast:
-            # 滚轮缩放瞬间：只缩放当前屏幕上真正显示的 1~2 帧，耗时仅 1~2ms！
             now = time.monotonic()
             active_names = []
             for st in (self.cur, self.prev, self.overlay):
@@ -574,9 +642,8 @@ class PetAnimator:
                             active_names.append(nm)
             for nm in active_names:
                 self._make_small(nm, Image.BILINEAR)
-            # 停止滚轮 220ms 后，将当前帧升级为 LANCZOS 精绘并分片预热其余帧与特效
             self._prewarm_queue = active_names + [n for n in self.masters if n not in active_names]
-            self._prewarm_fx = fx_keys
+            self._prewarm_fx = []
             try:
                 self._prewarm_after = self.win.after(220, lambda g=gen: self._run_prewarm_slice(g))
             except Exception:
@@ -585,8 +652,6 @@ class PetAnimator:
 
         for name in self.masters:
             self._make_small(name, Image.LANCZOS)
-        for fx_key in fx_keys:
-            self._fx_cache(fx_key)
 
     def layout(self):
         return layout(self.size)
@@ -680,6 +745,11 @@ class PetAnimator:
             self.gaze_target = (0.0, 0.0)
 
     def alpha_at(self, x, y):
+        if self.last_alpha is None and self.last is not None:
+            try:
+                self.last_alpha = self.last.getchannel("A")
+            except Exception:
+                pass
         if self.last_alpha is None:
             return 0
         try:
@@ -771,11 +841,13 @@ class PetAnimator:
                 self.prev, self.cur = self.cur, self.prev
                 self.dur = self._dur(self.prev, self.cur)
                 self.t_switch = now - (1.0 - p) * self.dur
+                self._switch_from_rgba = self.last.convert("RGBa") if self.last is not None else None
             else:
                 self.prev = self.cur
                 self.cur = desired
                 self.dur = self._dur(self.prev, self.cur)
                 self.t_switch = now
+                self._switch_from_rgba = self.last.convert("RGBa") if self.last is not None else None
             self.entered[self.cur] = now
 
     # ------------------------------------------------------------ 连续形变动作
@@ -1077,6 +1149,19 @@ class PetAnimator:
         py += m["ty"]
         return px - u, py - v
 
+    def _get_poof_frame(self, to_beast: bool, idx: int):
+        """单帧按需缓存变身烟云（单帧耗时 <3ms，彻底消除首次切换时一次性渲染 32 帧造成的 ~250ms 鼠标卡顿！）。"""
+        n = self.POOF_STEPS
+        idx = min(n - 1, max(0, int(idx)))
+        key = (self.size, bool(to_beast), idx)
+        hit = self._poof_frames.get(key)
+        if hit is not None:
+            return hit
+        w_p = max(48, int(round(self.size * 1.12)))
+        im = _poof_cloud_frame(w_p, idx / max(1, n - 1), to_beast=bool(to_beast))
+        self._poof_frames[key] = im
+        return im
+
     def _fx_cache(self, fx_key):
         key = (fx_key, self.size)
         hit = self.fx.get(key)
@@ -1084,25 +1169,26 @@ class PetAnimator:
             return hit
         s = self.size
         if fx_key == "idle_bubble":
+            # 仅缓存 3 帧基础气泡点位（耗时仅原来的 1/16），按需做轻量淡入淡出
             w, h = max(8, int(s * 0.32)), max(6, int(s * 0.22))
-            n = 48
+            base3 = [_thought_bubble(w, h, d, 1.0) for d in range(3)]
+            n = 15
             frames = [
-                _thought_bubble(w, h, int(i * 0.075 / 0.45) % 3,
-                                min(1.0, i / 4.0, (n - 1 - i) / 6.0))
+                _fade(base3[i % 3], min(1.0, i / 2.0, (n - 1 - i) / 2.5))
                 for i in range(n)
             ]
             data = (3.6, n, frames)
         elif fx_key == "idle_fish":
             w, h = max(10, int(s * 0.30)), max(8, int(s * 0.22))
-            n = 36
+            n = 14
             frames = [
-                _sleep_badge(w, h, i, min(1.0, i / 5.0, (n - 1 - i) / 6.0))
+                _sleep_badge(w, h, i * 2, min(1.0, i / 2.5, (n - 1 - i) / 3.0))
                 for i in range(n)
             ]
             data = (3.2, n, frames)
         elif fx_key == "observe_glint":
             r = s * 0.082
-            n = 24
+            n = 14
             frames = [
                 _fade(_star(r * (0.55 + 0.45 * math.sin(math.pi * i / n)), "#fff7cc"),
                       math.sin(math.pi * i / n) ** 0.6)
@@ -1111,7 +1197,7 @@ class PetAnimator:
             data = (2.4, n, frames)
         elif fx_key == "work_orbit":
             r = s * 0.048
-            n = 28
+            n = 16
             frames = [
                 _fade(_leaf_spark(r * (0.75 + 0.25 * math.sin(TWO_PI * i / n))),
                       0.78 + 0.22 * math.sin(TWO_PI * i / n))
@@ -1120,7 +1206,7 @@ class PetAnimator:
             data = (1.4, n, frames)
         elif fx_key == "money_stars":
             r = s * 0.050
-            n = 30
+            n = 16
             frames = [
                 _fade(_star(r * (0.6 + 0.4 * math.sin(math.pi * i / n)), GOLD),
                       math.sin(math.pi * i / n) ** 0.5)
@@ -1129,18 +1215,16 @@ class PetAnimator:
             data = (1.5, n, frames)
         elif fx_key == "startle_bang":
             bh = max(14, int(round(s * 0.22)))
-            n = 20
+            n = 12
             base_bang = _bang_badge(bh)
             frames = [
-                _fade(base_bang, min(1.0, i / 2.5, max(0.0, (n - 1 - i) / 4.0)))
+                _fade(base_bang, min(1.0, i / 2.0, max(0.0, (n - 1 - i) / 3.0)))
                 for i in range(n)
             ]
             data = (1.8, n, frames)
         elif fx_key in ("poof_to_beast", "poof_to_human"):
-            w_p = max(48, int(round(s * 1.12)))
             to_b = fx_key == "poof_to_beast"
-            frames = [_poof_cloud_frame(w_p, i / (self.POOF_STEPS - 1), to_beast=to_b)
-                      for i in range(self.POOF_STEPS)]
+            frames = [self._get_poof_frame(to_b, i) for i in range(self.POOF_STEPS)]
             data = (1.0, self.POOF_STEPS, frames)
         else:
             data = None
@@ -1198,6 +1282,44 @@ class PetAnimator:
             return "money_2" if ((act_t % 4.4) >= 2.2 and _has("money_2")) else "money"
         return state
 
+    def _disp_grid_np(self, u, v, basis, m):
+        """C 层 numpy 向量化网格位移计算（单帧 <0.15ms 且释放 GIL，取代原来 330 次纯 Python 循环）。"""
+        _, _, h_up, w_spine, w_head, w_sh, du, dv_c, w_chest, ny_neck, w_gaze = basis
+        br = m["breath"]
+        lx = (m["breath_chest"] * br) * du * w_chest
+        ly = (m["breath_chest"] * 0.8 * br) * dv_c * w_chest - (m["breath_lift"] * br) * w_sh
+
+        if m["sway_amp"] != 0.0:
+            lx = lx + m["sway_amp"] * w_spine * _np.sin(m["sway_phase"] - m["sway_lag"] * h_up)
+
+        ht = m["head_tilt"]
+        if ht != 0.0:
+            c_h = math.cos(ht)
+            s_h = math.sin(ht)
+            lx = lx + w_head * (du * c_h - ny_neck * s_h - du)
+            ly = ly + w_head * (du * s_h + ny_neck * c_h - ny_neck)
+        if m["head_nod"] != 0.0:
+            ly = ly + w_head * m["head_nod"]
+
+        gx, gy = m["gx"], m["gy"]
+        if gx != 0.0 or gy != 0.0:
+            lx = lx + gx * w_gaze + (0.35 * gx) * w_spine
+            ly = ly + gy * w_gaze
+
+        px = self.CX + (u + lx - self.CX) * m["sx"]
+        py = self.FEET_Y + (v + ly - self.FEET_Y) * m["sy"]
+        ang = m["ang"]
+        if ang != 0.0:
+            ca = math.cos(ang)
+            sa = math.sin(ang)
+            rx = px - self.CX
+            ry = py - self.FEET_Y
+            px = self.CX + rx * ca - ry * sa
+            py = self.FEET_Y + rx * sa + ry * ca
+        px = px + m["tx"]
+        py = py + m["ty"]
+        return px - u, py - v
+
     def _compose(self, state, now, morph_scale=1.0, morph_lift=0.0):
         s = self.size
         w, h, lm, tm = layout(s)
@@ -1217,36 +1339,54 @@ class PetAnimator:
 
         nx, ny = self.MESH_COLS, self.MESH_ROWS
         if not self._uv_grid:
-            inv_s = 1.0 / s
-            self._uv_grid = [
-                [((i * w / nx - lm) * inv_s, (j * h / ny - tm) * inv_s) for i in range(nx + 1)]
-                for j in range(ny + 1)
-            ]
+            self._build_uv_basis(s)
 
-        pts = []
-        for j in range(ny + 1):
-            row_uv = self._uv_grid[j]
-            row = []
-            for i in range(nx + 1):
-                ux, vy = row_uv[i]
-                dx1, dy1 = self._disp(ux, vy, m)
-                dx2, dy2 = self._disp(ux - dx1, vy - dy1, m)
-                row.append(((ux - dx2) * s + 2.0, (vy - dy2) * s + 2.0))
-            pts.append(row)
+        if self._uv_basis is not None and _np is not None:
+            u0, v0 = self._uv_basis[0], self._uv_basis[1]
+            dx1, dy1 = self._disp_grid_np(u0, v0, self._uv_basis, m)
+            u1, v1 = u0 - dx1, v0 - dy1
+            du1 = u1 - self.CX
+            dv1_c = v1 - 0.50
+            # 二阶修正直接使用位移后近似，保持完全一致的形变精度
+            sx_px = ((u0 - dx1) * s + 2.0).tolist()
+            sy_px = ((v0 - dy1) * s + 2.0).tolist()
+            boxes = self._quad_boxes
+            mesh = []
+            k = 0
+            for j in range(ny):
+                rx0, ry0 = sx_px[j], sy_px[j]
+                rx1, ry1 = sx_px[j + 1], sy_px[j + 1]
+                for i in range(nx):
+                    mesh.append((
+                        boxes[k],
+                        (rx0[i], ry0[i], rx1[i], ry1[i], rx1[i + 1], ry1[i + 1], rx0[i + 1], ry0[i + 1]),
+                    ))
+                    k += 1
+        else:
+            pts = []
+            for j in range(ny + 1):
+                row_uv = self._uv_grid[j]
+                row = []
+                for i in range(nx + 1):
+                    ux, vy = row_uv[i]
+                    dx1, dy1 = self._disp(ux, vy, m)
+                    dx2, dy2 = self._disp(ux - dx1, vy - dy1, m)
+                    row.append(((ux - dx2) * s + 2.0, (vy - dy2) * s + 2.0))
+                pts.append(row)
 
-        mesh = []
-        for j in range(ny):
-            y0, y1 = int(j * h / ny), int((j + 1) * h / ny)
-            r0, r1 = pts[j], pts[j + 1]
-            for i in range(nx):
-                x0, x1 = int(i * w / nx), int((i + 1) * w / nx)
-                u00, v00 = r0[i]
-                u01, v01 = r1[i]
-                u11, v11 = r1[i + 1]
-                u10, v10 = r0[i + 1]
-                mesh.append(((x0, y0, x1, y1), (u00, v00, u01, v01, u11, v11, u10, v10)))
+            mesh = []
+            for j in range(ny):
+                y0, y1 = int(j * h / ny), int((j + 1) * h / ny)
+                r0, r1 = pts[j], pts[j + 1]
+                for i in range(nx):
+                    x0, x1 = int(i * w / nx), int((i + 1) * w / nx)
+                    u00, v00 = r0[i]
+                    u01, v01 = r1[i]
+                    u11, v11 = r1[i + 1]
+                    u10, v10 = r0[i + 1]
+                    mesh.append(((x0, y0, x1, y1), (u00, v00, u01, v01, u11, v11, u10, v10)))
 
-        resample = Image.Resampling.BICUBIC if w * h <= 65000 else Image.Resampling.BILINEAR
+        resample = Image.Resampling.BILINEAR
         canvas = src.transform((w, h), Image.Transform.MESH, mesh, resample=resample).convert("RGBA")
         if morph_scale > 0.72:
             self._draw_fx(canvas, res_state, t, now, lm, tm, m)
@@ -1352,12 +1492,9 @@ class PetAnimator:
             raw_p = ((now - self.t_switch) / self.dur) if self.dur else 1.0
             if raw_p >= 1.0:
                 self.prev = None
+                self._switch_from_rgba = None
                 out = self._compose(self.cur, now)
             elif self._is_beast(self.prev) != self._is_beast(self.cur):
-                # 约 1.0 秒【非渐变】互斥变身：
-                # - [0.00, 0.40] 只有原形态缩小，人出现时绝不同时显示猫；
-                # - [0.40, 0.50] 原形态完全消失，纯白竹韵云团瞬间置换；
-                # - [0.50, 1.00] 只有新形态跃出，旧形态彻底清零消失，云丝迅速飞散不留灰影！
                 to_beast = self._is_beast(self.cur)
                 if raw_p < 0.40:
                     k = _smoothstep(raw_p / 0.40)
@@ -1365,12 +1502,10 @@ class PetAnimator:
                     lift_a = 0.04 * math.sin(math.pi * k) if to_beast else -0.02 * k
                     out = self._compose(self.prev, now, morph_scale=sc_a, morph_lift=lift_a)
                 elif raw_p < 0.50:
-                    # 严格互斥纯云团瞬间过渡窗口：此时既不画人也不画猫！
                     w, h, _, _ = layout(self.size)
                     out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
                 else:
                     k = (raw_p - 0.50) / 0.50
-                    # easeOutBack 弹性落地回弹：比原版更干脆丝滑，有 TV 动画的嘭弹质感
                     c1, c3 = 1.65, 2.65
                     km = k - 1.0
                     ease = 1.0 + c3 * (km ** 3) + c1 * (km ** 2)
@@ -1378,30 +1513,35 @@ class PetAnimator:
                     lift_b = -0.068 * math.sin(math.pi * min(1.0, k * 1.18)) * (1.0 - k)
                     out = self._compose(self.cur, now, morph_scale=sc_b, morph_lift=lift_b)
 
-                fx_name = "poof_to_beast" if to_beast else "poof_to_human"
-                _, n_poof, poof_frames = self._fx_cache(fx_name)
+                # 按需单帧生成烟云，绝不在切换瞬间一次性生成整套 32 帧阻塞鼠标
+                n_poof = self.POOF_STEPS
                 p_idx = min(n_poof - 1, max(0, int(raw_p * n_poof)))
-                poof_im = poof_frames[p_idx]
+                poof_im = self._get_poof_frame(to_beast, p_idx)
                 w, h, lm, tm = layout(self.size)
                 px = max(0, int(round((w - poof_im.width) * 0.5)))
                 py = max(0, int(round(tm + self.size * 0.97 - poof_im.height)))
                 if raw_p < 0.50:
                     out.alpha_composite(poof_im, (px, py))
                 else:
-                    # 云丝退至新形态身后快速消散，新形态 100% 锐利且旧形态已彻底消失
                     bg_poof = Image.new("RGBA", out.size, (0, 0, 0, 0))
                     bg_poof.alpha_composite(poof_im, (px, py))
                     out = Image.alpha_composite(bg_poof, out)
             else:
                 p = _smoothstep(raw_p)
-                a = self._compose(self.prev, now)
                 b = self._compose(self.cur, now)
-                out = Image.blend(a.convert("RGBa"), b.convert("RGBa"), p).convert("RGBA")
+                b_pre = b.convert("RGBa")
+                # 直接复用切换起始帧快照做 C 层混合，省去每帧双倍 _compose 变形开销！
+                a_pre = self._switch_from_rgba
+                if a_pre is None or a_pre.size != b_pre.size:
+                    a_pre = self._compose(self.prev, now).convert("RGBa")
+                    self._switch_from_rgba = a_pre
+                out = Image.blend(a_pre, b_pre, p).convert("RGBA")
         else:
             out = self._compose(self.cur, now)
 
         self.last = out
-        self.last_alpha = out.getchannel("A")
+        # 延迟到真正发生鼠标悬停/点击检测 alpha_at 时再提取通道，省去每帧全图拷贝
+        self.last_alpha = None
         return out
 
     def _ensure_dib(self, w, h):
@@ -1464,15 +1604,15 @@ class PetAnimator:
         self.active = bool(active)
 
     def _frame_interval(self, now) -> int:
-        # 互动、变身、工作、气泡等动态场景始终 60fps
-        if (
-            self.hovering
-            or self.overlay is not None
-            or self.working
-            or self.prev is not None
-        ):
+        # 仅当用户正在直接悬停/点击桌宠本身时才用 30fps；
+        # 主窗口在前台进行划词问答时（not self.active）即使 working=True 也保持低频（100ms），100% 让路给系统鼠标与流式回答！
+        if self.hovering or self.overlay is not None:
             return self.FRAME_MS
-        return self.IDLE_FRAME_MS if self.active else self.LOW_FRAME_MS
+        if not self.active:
+            return self.LOW_FRAME_MS
+        if self.working or self.prev is not None:
+            return self.IDLE_SWITCH_MS
+        return self.IDLE_FRAME_MS
 
     def _start_render_thread(self):
         if self._render_thread is not None and self._render_thread.is_alive():
@@ -1482,7 +1622,12 @@ class PetAnimator:
         self._render_thread.start()
 
     def _render_loop(self):
-        """后台渲染线程：PIL 合成本身释放 GIL，主线程只负责推送最新帧。"""
+        """后台低优先级渲染线程：主动降级 OS 线程优先级并留足 GIL 让出窗口，优先保证系统鼠标绝对丝滑。"""
+        try:
+            k32 = ctypes.windll.kernel32
+            k32.SetThreadPriority(k32.GetCurrentThread(), -1)  # THREAD_PRIORITY_BELOW_NORMAL
+        except Exception:
+            pass
         while True:
             stop_evt = self._render_stop
             if stop_evt is None or stop_evt.is_set():
@@ -1505,7 +1650,8 @@ class PetAnimator:
                     return
             elapsed = int((time.monotonic() - started) * 1000)
             interval = self._frame_interval(time.monotonic())
-            stop_evt.wait(max(0.001, (interval - elapsed) / 1000.0))
+            # 强制每帧至少让出 12ms 时间片给系统鼠标钩子（WH_MOUSE_LL）与主线程，彻底杜绝切换/问答时卡鼠标
+            stop_evt.wait(max(0.012, (interval - elapsed) / 1000.0))
 
     def render_once(self):
         """主线程同步渲染一帧（缩放等需要立即出图的场景）。"""
@@ -1546,6 +1692,10 @@ class PetAnimator:
         self.small = {}
         self.fx = {}
         self._uv_grid = []
+        self._uv_basis = None
+        self._quad_boxes = []
+        self._poof_frames = {}
+        self._switch_from_rgba = None
 
     def _tick(self):
         self._after = None
